@@ -10,14 +10,14 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 2. `python build.py` で `index.html` を組み立てる
 3. `node tools/check.cjs` で全譜面を自動チェックする
 
-`index.html` は直接編集しない（組み立てると消える）。約37MBあるので git には記録していない。
+`index.html` は直接編集しない（組み立てると消える）。約53MBあるので git には記録していない。
 
 ## 中身
 
 - `src.html` … ゲーム本体の元。`@@ファイル名@@` の所に素材が入る
 - `assets/ui_*.webp` … UI画像、`assets/se_*.wav` … 打音
 - `assets/small/` … 軽量化した曲と映像（ゲームに入るのはこちら）
-- `charts/`・`chart_nozomi.py` … 「全動おじさん」の譜面とその作成スクリプト
+- `charts/`・`chart_nozomi.py`・`chart_bloodyxmas.py` … 「全動おじさん」「BLOODY CHRISTMAS」の譜面とその作成スクリプト
 - `tools/check.cjs` … 自動チェック、`tools/import_index.py` … 完成品の `index.html` だけ渡されたときの取り込み
 - `tools/build_web.py` … サイト用に、曲と映像を別ファイルに分けて出力する
 - `scripts/` … クロームUIと打音を作ったときのスクリプト（参考用。別環境のパスのままなので、ここではそのまま動かない）
