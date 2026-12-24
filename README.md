@@ -19,6 +19,7 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 - `assets/small/` … 軽量化した曲と映像（ゲームに入るのはこちら）
 - `charts/`・`chart_nozomi.py` … 「全動おじさん」の譜面とその作成スクリプト
 - `tools/check.cjs` … 自動チェック、`tools/import_index.py` … 完成品の `index.html` だけ渡されたときの取り込み
+- `tools/build_web.py` … サイト用に、曲と映像を別ファイルに分けて出力する
 - `scripts/` … クロームUIと打音を作ったときのスクリプト（参考用。別環境のパスのままなので、ここではそのまま動かない）
 
 ## 操作
