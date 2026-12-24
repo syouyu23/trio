@@ -1,0 +1,15 @@
+# build.py で組み上がる完成品（約37MB）。履歴が膨らまないように記録しない
+/index.html
+# 軽くする前の原本。assets/small/ に同名の軽量版がある（PC内には残っている）
+/assets/*.mp4
+/assets/*.m4a
+# 書き出したプレイ動画
+/*.mp4
+# その他
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.DS_Store
+Thumbs.db
