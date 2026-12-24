@@ -2,10 +2,13 @@
 
 ブラウザで遊べる音ゲー。曲・映像・譜面・UI・打音がすべて `index.html` の1ファイルに入る。
 
+AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
+
 ## 直し方
 
 1. `src.html`（画面・操作・処理）や `assets/`（素材）、`charts/`（譜面）を直す
 2. `python build.py` で `index.html` を組み立てる
+3. `node tools/check.cjs` で全譜面を自動チェックする
 
 `index.html` は直接編集しない（組み立てると消える）。約37MBあるので git には記録していない。
 
@@ -15,6 +18,7 @@
 - `assets/ui_*.webp` … UI画像、`assets/se_*.wav` … 打音
 - `assets/small/` … 軽量化した曲と映像（ゲームに入るのはこちら）
 - `charts/`・`chart_nozomi.py` … 「全動おじさん」の譜面とその作成スクリプト
+- `tools/check.cjs` … 自動チェック、`tools/import_index.py` … 完成品の `index.html` だけ渡されたときの取り込み
 - `scripts/` … クロームUIと打音を作ったときのスクリプト（参考用。別環境のパスのままなので、ここではそのまま動かない）
 
 ## 操作
