@@ -196,6 +196,11 @@ em{float:right;font:700 .95cqw/1.5 monospace;opacity:.85}
 #start:after,#watch:after{content:'↗';float:right;font:700 1.45cqw Arial}
 
 /* Sliders */
+aside .speed{grid-column:1/-1;justify-content:flex-start;gap:.7cqw}
+aside .speed input{flex:1;min-width:0}
+aside .speed span{display:flex;align-items:center;gap:.3cqw;white-space:nowrap}
+aside .speed kbd{background:#e6f3ff;color:#0a0e17}
+aside .speed small{display:inline;margin:0 0 0 .4cqw;font-size:.8cqw;opacity:.7}
 aside{
   display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;
   padding:.55cqw .8cqw;
@@ -227,7 +232,7 @@ footer span{
 <div class=title-wrap><div class=kicker>NEO-ARCADE RHYTHM SYSTEM // 03 TRACKS</div><h1>REPLACEABLE</h1><div id=info>NORMAL / 150 BPM / 213 NOTES</div></div>
 <nav><span>KEYS<small><kbd style="background:#4fe08f">D</kbd><kbd style="background:#ff5d52">F</kbd><kbd style="background:#4db8ff">J</kbd><kbd style="background:#b99aff">K</kbd></small></span><span>ROULETTE<small>真上で SPACE</small></span><span>DRUM<small><kbd style="background:#ff5d52">F</kbd>ドン <kbd style="background:#4db8ff">J</kbd>カッ</small></span><span id="traceHelp">TRACE<small><kbd style="background:#ff5d52">←</kbd><kbd style="background:#ffd23f">↓</kbd><kbd style="background:#4fe08f">↑</kbd><kbd style="background:#4db8ff">→</kbd></small></span></nav>
 <div class=pick><button id=easy class=sel>NORMAL <em>213</em></button><button id=harder>HARD + SPACE <em>312</em></button></div>
-<aside><label>打音<input id=volumeFX type=range min=0 max=150 value=100><output id=gainLabel>100%</output></label><label title="＋で遅く">判定・表示<input type=range min=-200 max=200 step=5 value=0 id=delayMs><output id=delayValue>0 ms</output></label></aside>
+<aside><label class=speed>ノーツの速さ<input id=noteSpeed type=range min=0.5 max=3 step=0.1 value=1><output id=speedValue>×1.0</output><span><kbd>1</kbd>遅く<kbd>2</kbd>速く<small>プレイ中もOK</small></span></label><label>打音<input id=volumeFX type=range min=0 max=150 value=100><output id=gainLabel>100%</output></label><label title="＋で遅く">判定・表示<input type=range min=-200 max=200 step=5 value=0 id=delayMs><output id=delayValue>0 ms</output></label></aside>
 <div class=pick><button id=start>PLAY</button><button id=watch>AUTO PLAY</button></div>
 <footer><span>P 停止 / 再開</span><span id=tip>白いノーツは SPACE</span><span>R リトライ</span><span>Esc メニュー</span></footer>
 </article></section></main>
@@ -245,6 +250,11 @@ function pos(t,j){let k=cuts.findLastIndex(x=>x<=t+.6),u=.5-.5*Math.cos(pi*Math.
 function circle(x,y,r,color,w=0){ctx.beginPath();ctx.arc(x,y,r,0,2*pi);ctx.lineWidth=w||1;ctx.fillStyle=ctx.strokeStyle=color;w?ctx.stroke():ctx.fill()}
 function label(x,y,s,size,color='white'){ctx.fillStyle=color;ctx.font='italic 900 '+size+'px Arial';ctx.textAlign='center';ctx.fillText(s,x,y)}
 let fxVol=1
+// ノーツの速さ（見た目の流れだけ。判定と譜面は変わらない）。次に開いたときも同じ速さ
+let speed=1,speedAt=-1e6
+function setSpeed(x){speed=Math.round(Math.min(3,Math.max(.5,x||1))*10)/10;noteSpeed.value=speed;speedValue.textContent='×'+speed.toFixed(1);try{localStorage.trioSpeed=speed}catch{}}
+noteSpeed.oninput=()=>setSpeed(Number(noteSpeed.value))
+try{setSpeed(Number(localStorage.trioSpeed))}catch{setSpeed(1)}
 volumeFX.oninput=()=>{fxVol=Number(volumeFX.value)/100;gainLabel.textContent=volumeFX.value+'%'}
 const pressed={},samples=["@@se_keys.wav@@", "@@se_drum_f.wav@@", "@@se_drum_j.wav@@", "@@se_space.wav@@", "@@se_trace.wav@@", "@@se_hold_end.wav@@", "@@se_mash.wav@@", "@@se_clear.wav@@"]
 let bank,bus
@@ -374,9 +384,10 @@ async function begin(a=autoplay){
 start.onclick=()=>begin(false);watch.onclick=()=>begin(true)
 onkeydown=e=>{
  if(!run)return
- let k=({...CODE,Space:'space',KeyP:'pause',Escape:'menu',KeyR:'retry'})[e.code]
+ let k=({...CODE,Space:'space',KeyP:'pause',Escape:'menu',KeyR:'retry',Digit1:'slower',Digit2:'faster',Numpad1:'slower',Numpad2:'faster'})[e.code]
  if(!k)return
  e.preventDefault()
+ if(k=='slower'||k=='faster'){setSpeed(speed+(k=='faster'?.1:-.1));speedAt=performance.now();return}
  if(e.repeat)return
  if(k=='menu'){halt();menu.style.display='grid';choose(level);return}
  if(k=='pause'){paused?resume():pause();return}
@@ -502,7 +513,7 @@ function render(t,auto){
  let idx=Math.max(0,beats.findLastIndex(x=>x<=t))
  let phase=song?((t-beats[idx])/(idx===beats.length-1?S.beat:beats[idx+1]-beats[idx])+3)%1:((t+.193+.000025*t)/.4%1+1)%1
  let beatPulse=Math.pow(1-phase,3)
- let ev=[];for(let e of chart){if(e.t>t+.95)break;if(e.m!=5&&e.t>=t-.25&&e.t>=cuts[k]&&(!next||e.t<next[0]))ev.push(e)}
+ let ev=[];for(let e of chart){if(e.t>t+1.1/speed)break;if(e.m!=5&&e.t>=t-.25&&e.t>=cuts[k]&&(!next||e.t<next[0]))ev.push(e)}
  let hit=e=>auto?e.t<=t+.0001:e.ok,live=e=>!hit(e)&&!(!auto&&e.done)
  let after=e=>hit(e)?Math.max(0,1-(t-(auto?e.t:e.at??e.t))/.22):0
  let push=c=>Math.max(0,1-(now-(pressed[c]??-1e6))/120)
@@ -551,7 +562,7 @@ function render(t,auto){
   let xs=cols.map(q=>q.x).sort((a,b)=>a-b);
   for(let i=1;i<xs.length;i++)box((xs[i]+xs[i-1])/2,0,1,648,'#ffffff22')
   // Beat-synced grid lines
-  for(let q=0;q<4;q++){let y=JL-(q+1-phase)*545*S.beat;if(y>0)box(l+4,y,W-8,q===0?1.5:1,q===0?'#ffffff38':'#ffffff1c')}
+  for(let q=0;q<10;q++){let y=JL-(q+1-phase)*545*speed*S.beat;if(y>0)box(l+4,y,W-8,q===0?1.5:1,q===0?'#ffffff38':'#ffffff1c')}
   // Luminous neon-chrome judgement bar
   X.save();X.shadowColor='#4db8ffaa';X.shadowBlur=14+8*beatPulse;
   let jg=X.createLinearGradient(l,JL,r,JL);jg.addColorStop(0,'#4db8ff');jg.addColorStop(.5,'#ffffff');jg.addColorStop(1,'#ff5d52')
@@ -563,8 +574,8 @@ function render(t,auto){
   for(let q of cols){
    let mine=ev.filter(q.on),g=Math.max(0,...mine.map(after)),p=Math.max(g,push(q.key)),w=q.s=='SPACE'?106:104
    // Hold notes with glowing energy core
-   for(let e of special)if(q.on(e)&&e.t-t<1.05&&e.t+e.d>t&&e.t>=cuts[k]){
-    let dead=e.broken||(e.done&&!e.ok),y1=e.t<t?JL:JL-545*(e.t-t),y0=Math.max(-10,JL-545*(e.t+e.d-t)),h=Math.max(6,y1-y0)
+   for(let e of special)if(q.on(e)&&e.t-t<1.05/speed&&e.t+e.d>t&&e.t>=cuts[k]){
+    let dead=e.broken||(e.done&&!e.ok),y1=e.t<t?JL:JL-545*speed*(e.t-t),y0=Math.max(-10,JL-545*speed*(e.t+e.d-t)),h=Math.max(6,y1-y0)
     let col=dead?'#8a95a5':q.c
     rr(q.x-w/2+4,y0,w-8,h,10,hexa(col,dead?.18:e.holding?.65:.34),hexa(dead?'#8a95a5':e.holding?WH:col,dead?.35:.95),e.holding?2.5:1.6)
     if(!dead){
@@ -580,7 +591,7 @@ function render(t,auto){
    }
    // Falling neon notes
    for(let e of mine)if(live(e)){
-    let y=JL-545*(e.t-t);if(y<-24||y>640)continue
+    let y=JL-545*speed*(e.t-t);if(y<-24||y>640)continue
     if(e.m==1)neonNote(q.x-w/2,y-15,w,30,8,WH,'SPACE',20,true);
     else neonNote(q.x-w/2,y-18,w,36,10,q.c,q.s,28,false,'DFJK'.indexOf(q.s));
    }
@@ -598,7 +609,7 @@ function render(t,auto){
   let rg=X.createLinearGradient(0,0,1280,0);rg.addColorStop(0,'#ff5d52');rg.addColorStop(.2,'#ffffffcc');rg.addColorStop(.8,'#4db8ffaa');rg.addColorStop(1,'#ffffff30')
   box(0,y-H,1280,2.5,rg);box(0,low-2.5,1280,2.5,rg)
   if(m=='B')box(0,y+H+3,1280,1.5,'#ffffff38')
-  for(let q=0;q<5;q++){let x=hx+(q+1-phase)*1080*S.beat;if(x<1280)box(x,y-H+2,1,low-y+H-4,'#ffffff26')}
+  for(let q=0;q<10;q++){let x=hx+(q+1-phase)*1080*speed*S.beat;if(x<1280)box(x,y-H+2,1,low-y+H-4,'#ffffff26')}
   let h=ev.filter(e=>e.m==4&&after(e)>0).pop(),g=h?after(h):0,c=h&&h.j==1?rose:mint,sg=Math.max(0,...ev.filter(e=>e.m==1).map(after)),sp=Math.max(sg,push('space'))
   // Metallic target ring + rotating inner reticle
   X.save();X.shadowColor=g>0?hexa(c,.9):'#4db8ff66';X.shadowBlur=16;
@@ -613,7 +624,7 @@ function render(t,auto){
   if(m=='B')words(88,sy+1,'SPACE',18,'#d0e4f8')
   // Glossy 3D drum orbs
   for(let e of ev.slice().reverse())if(live(e)){
-   let x=hx+1080*(e.t-t);if(x>1340||x<150)continue
+   let x=hx+1080*speed*(e.t-t);if(x>1340||x<150)continue
    if(e.m==4){
     let q=e.j==1?rose:mint;
     X.save();X.shadowColor=hexa(q,.75);X.shadowBlur=14;
@@ -640,7 +651,7 @@ function render(t,auto){
   // AI-generated rotating chrome-holographic turntable platter
   if(UI_ROULETTE.complete&&UI_ROULETTE.naturalWidth){
     X.save();
-    X.translate(cx,cy);X.rotate(t*2*pi/1.6);
+    X.translate(cx,cy);X.rotate(t*2*pi/1.6*speed);
     X.globalAlpha*=0.92;
     let d=504+beatPulse*6;
     X.drawImage(UI_ROULETTE,-d/2,-d/2,d,d);
@@ -661,10 +672,10 @@ function render(t,auto){
   X.restore();
 
   // Approach energy arc
-  let bs=ev.filter(e=>e.m==1&&live(e)&&e.t-t<.8);
+  let bs=ev.filter(e=>e.m==1&&live(e)&&e.t-t<.8/speed);
   if(bs[0]){
     X.save();X.shadowColor=rose;X.shadowBlur=12;
-    arc(cx,cy,R,null,hexa(rose,.9),4.5,top-2*pi/1.6*Math.max(0,bs[0].t-t),top);
+    arc(cx,cy,R,null,hexa(rose,.9),4.5,top-2*pi/1.6*speed*Math.max(0,bs[0].t-t),top);
     X.restore();
   }
   // 12-o'clock lock-on receptor
@@ -675,7 +686,7 @@ function render(t,auto){
   ripple(cx,cy-R,g,WH,29,76)
   // Orbiting notes
   for(let i=bs.length-1;i>=0;i--){
-    let d=bs[i].t-t,a=top-2*pi/1.6*d,nx=cx+Math.cos(a)*R,ny=cy+Math.sin(a)*R;
+    let d=(bs[i].t-t)*speed,a=top-2*pi/1.6*d,nx=cx+Math.cos(a)*R,ny=cy+Math.sin(a)*R;
     X.save();X.globalAlpha*=smooth((.8-d)/.07);
     X.shadowColor=i?CY:rose;X.shadowBlur=i?10:16;
     arc(nx,ny,i?14:20,i?'#e6f5ff':rose,WH,i?1.5:2.8);
@@ -686,7 +697,7 @@ function render(t,auto){
 
  // ===== MODE: TRACE =====
  if(m=='T'){X.save();X.globalAlpha=show;box(0,0,1280,720,'#060a1288')
-  let todo=ev.filter(e=>live(e)&&e.t-t<.9).slice(0,song==2&&level?4:3),fade=[1,.82,.52,.28]
+  let todo=ev.filter(e=>live(e)&&e.t-t<.9/speed).slice(0,song==2&&level?4:3),fade=[1,.82,.52,.28]
   // Glowing laser guide path
   for(let i=todo.length-1;i>0;i--){
    let a=todo[i-1],b=todo[i];
@@ -697,7 +708,7 @@ function render(t,auto){
   }
   // Cyber-reticle targets
   for(let i=todo.length-1;i>=0;i--){
-   let e=todo[i],x=e.tx,y=e.ty,u=Math.max(0,e.t-t)/.9,c=dirColors[e.j],r=i?42:52;
+   let e=todo[i],x=e.tx,y=e.ty,u=Math.max(0,e.t-t)*speed/.9,c=dirColors[e.j],r=i?42:52;
    X.save();X.globalAlpha*=fade[i]*smooth((1-u)*7);
    arc(x,y,r,'#090e18e8','#ffffff44',i?2.5:4);
    // 2K Pro Cyber Lock-On Reticle
@@ -713,7 +724,7 @@ function render(t,auto){
   }
   // Flying comet arrows
   for(let i=todo.length-1;i>=0;i--){
-   let e=todo[i],u=Math.max(0,e.t-t)/.9,c=dirColors[e.j];
+   let e=todo[i],u=Math.max(0,e.t-t)*speed/.9,c=dirColors[e.j];
    X.save();X.globalAlpha*=(i?.82:1)*fade[i]*smooth((1-u)*7);
    let[x,y]=flight(e,u);
    if(!i){
@@ -855,6 +866,9 @@ function render(t,auto){
    if(gauge>0){X.save();X.shadowColor=gauge>=.8?rose:CY;X.shadowBlur=12;box(1280*gauge-4,711,6,10,WH);X.restore()}
  }
  box(1023,705,2,15,WH)
+
+ // 速さを変えた直後の表示
+ {let a=1-smooth((now-speedAt-700)/250);if(a>0){X.save();X.globalAlpha=a;gbox(540,24,200,52,12,.62,.42);words(640,51,'SPEED  ×'+speed.toFixed(1),26,WH);X.restore()}}
 
  // Pause Modal
  if(paused){
