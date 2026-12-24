@@ -1,5 +1,5 @@
 // 合流前の自動チェック（追加インストール不要）: node tools/check.cjs
-// 素材の抜けを調べ、3曲×2難易度を仮の画面の上で正しいキー／無入力で最後まで判定させる
+// 素材の抜けを調べ、全曲×2難易度を仮の画面の上で正しいキー／無入力で最後まで判定させる
 const fs=require('fs'),path=require('path'),vm=require('vm'),root=path.join(__dirname,'..')
 let bad=0;const ng=s=>{bad++;console.log('NG',s)}
 const html=fs.readFileSync(path.join(root,'src.html'),'utf8').replace(/@@([\w.-]+)@@/g,(_,n)=>{
