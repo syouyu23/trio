@@ -28,6 +28,8 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 - DRUM：F（ドン）/ J（カッ）
 - SPACE / ROULETTE：Space
 - TRACE：D / F / J / K（玉と的に出る文字のキー）
+- TUNNEL：奥から迫る帯が輪に重なったら D / F / J / K、白い輪は SPACE
+- SLASH：輪が提灯に閉じたら D / F / J / K
 - 連打：どのキーでも連打
 - 1 / 2：ノーツの速さを遅く / 速く（プレイ中もOK、×0.5〜×3.0。メニューのバーでも変えられる）
 - P 停止 / R リトライ / Esc メニュー

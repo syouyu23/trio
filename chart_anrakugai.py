@@ -5,13 +5,13 @@
 1小節 = 8マス。表拍(0,2,4,6)と裏拍(1,3,5,7)でキレのある疾走ピアノロック＆早口ボーカルを表現。
 """
 import json
-import wave
+import subprocess
 from pathlib import Path
 import numpy as np
 from scipy.signal import stft
 
 HERE = Path(__file__).parent
-WAV_PATH = Path("/working_dir/c_4cb8c4cb4a9bf1e4/artifacts/file_generation/ttl=63d/intermediate/audio.wav")
+AUDIO_PATH = HERE / "assets/small/anrakugai.m4a"
 
 BPM = 180.0
 BEAT = 60.0 / BPM          # 0.333333...s
@@ -41,14 +41,17 @@ SEC = [
     (20,  'K', 'M', VL, 3, 6, (X4, XM)),  # サビ1
     (36,  'A', 'A', L,  2, 4, ()),        # 間奏（ピアノ＆スウィング）
     (40,  'D', 'B', DR, 3, 6, (XU,)),     # 2番Aメロ（早口＆ビート）
-    (48,  'T', 'T', V,  3, 5, ()),        # 2番Bメロ
-    (56,  'K', 'M', VL, 3, 6, (X4, XM)),  # サビ2
+    (48,  'S', 'S', V,  3, 5, ()),        # 2番Bメロ：SLASH
+    (56,  'N', 'N', VL, 3, 6, (X4, XM)),  # サビ2：TUNNEL
     (72,  'A', 'A', HT, 2, 3, ()),        # ハーフタイム・ブリッジ
     (80,  'D', 'B', DR, 3, 7, (X4, XU)),  # ブリッジ加速〜ブレイクダウン〜ライザー
     (91,  'K', 'M', VL, 4, 7, (XM, XA)),  # ラスサビ（最大火力）
     (107, 'D', 'B', DR, 3, 7, (XU, XM)),  # アウトロ前半（「もう一回！」）
-    (115, 'T', 'T', VL, 3, 5, ()),        # アウトロ後半〜フィニッシュ
+    (115, 'S', 'S', VL, 3, 5, ()),        # アウトロ後半：SLASH〜フィニッシュ
 ]
+
+# 作り直す区間（SEC の番号）。ほかの区間は、今の charts/anrakugai.json のノーツをそのまま残す
+REMAKE = {6, 7, 12}
 
 # Mash (連打) zones right before major drops: placed at the end of the preceding section
 # Format: target_bar -> (start_step, end_step) in 8th-note steps
@@ -60,11 +63,10 @@ MASH_BEFORE = {
 
 
 def extract_features():
-    with wave.open(str(WAV_PATH), "rb") as wf:
-        sr = wf.getframerate()
-        nch = wf.getnchannels()
-        raw = wf.readframes(wf.getnframes())
-    y = np.frombuffer(raw, dtype=np.int16).reshape(-1, nch).mean(axis=1).astype(np.float32) / 32768.0
+    # ゲームに入っている音源から直接読む（要 ffmpeg）
+    sr = 44100
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(AUDIO_PATH), "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    y = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
     hop = 220
     nperseg = 1024
@@ -146,7 +148,7 @@ def main():
         sc = sal + METER
         if not hard or mode == "A":
             sc[1::2] = -9.0
-        elif mode == "T":
+        elif mode in "TS":
             sc[1::2] -= 0.32
         ss = []
         for s in np.argsort(-sc, kind="stable"):
@@ -203,7 +205,7 @@ def main():
                 i0 = b * 8
                 idx = [i0 + s for s in ss if i0 + s < stop]
 
-                if hard and mode in "BM" and sp:
+                if hard and mode in "BMN" and sp:
                     for s in sp[(b - b0) % len(sp)]:
                         i = i0 + s
                         if i < stop and max(z["kick"][i], z["snare"][i], z["hat"][i]) > 0.35:
@@ -238,7 +240,7 @@ def main():
                     busy = {q for q in range(4) if i <= held.get(q, -9) + 1}
                     gap = 2 if hard else 3
                     free = [q for q in range(4) if q not in busy and i - used.get(q, -99) >= gap]
-                    if l not in free or l == prev or mode == "T":
+                    if l not in free or l == prev or mode in "TS":
                         c = [q for q in free if q != prev] or free
                         if not c:
                             continue
@@ -286,6 +288,13 @@ def main():
     )
 
     out_path = HERE / "charts/anrakugai.json"
+    if out_path.exists():
+        now = json.loads(out_path.read_text("utf-8"))
+        sec = lambda e: max(i for i, c in enumerate(cuts) if c <= e[0])
+        data["levels"] = [
+            sorted([e for e in old if sec(e) not in REMAKE] + [e for e in new if sec(e) in REMAKE], key=lambda e: (e[0], e[2] == 0, e[2] == 4, e[1]))
+            for old, new in zip(now["levels"], data["levels"])
+        ]
     out_path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size:,} bytes)")
 

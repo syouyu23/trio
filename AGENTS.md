@@ -30,7 +30,7 @@
 
 ## 決まっている仕様
 
-- 操作：KEYS と TRACE は D F J K、太鼓は F（ドン）J（カッ）、SPACE は白いノーツ。**矢印キーは使わない**（手を動かさずに遊べるようにするため、制作者が決定）
+- 操作：KEYS・TRACE・TUNNEL・SLASH は D F J K、太鼓は F（ドン）J（カッ）、SPACE は白いノーツ。**矢印キーは使わない**（手を動かさずに遊べるようにするため、制作者が決定）
 - 色：D緑 F赤 J青 K紫（TRACE も同じ）。押すボタンがひと目で分かることを優先する
 - ノーツの速さ（`speed`）は見た目の流れだけを変える。新しい場面や演出を足すときも必ず効かせる。判定・譜面には影響させない
 - HARD は高難易度。裏拍・連打・長押しを入れ、曲の音に気持ちよく合わせる
@@ -44,5 +44,5 @@
 
 - 1音 = `[秒, レーン0〜3, 種類, 長さ秒（省略可）]`。REPLACEABLE の1つ目だけは秒ではなく 1/50 秒単位
 - 種類：`0`=キー、`1`=SPACE、`4`=太鼓（レーン1=ドン、2=カッ）、`5`=連打。`0`に長さを付けると長押し（全動おじさん・BLOODY CHRISTMASのみ）
-- 場面：K=KEYS、M=KEYS+SPACE、D=DRUM、B=DRUM+SPACE、A=ROULETTE、T=TRACE
+- 場面：K=KEYS、M=KEYS+SPACE、D=DRUM、B=DRUM+SPACE、A=ROULETTE、T=TRACE、N=TUNNEL、S=SLASH（N・S は東京安楽街で使用。音は `[秒, レーン, 0]`、N だけ SPACE の `1` も使える）
 - 曲の設定は `src.html` の `SONGS`
