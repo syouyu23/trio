@@ -10,10 +10,10 @@ def r(a,b):
     global s
     if s.count(a)!=1:sys.exit(f'src.html の作りが変わっています（{s.count(a)}か所）: {a}')
     s=s.replace(a,b)
-r('<title>REPLACEABLE // TRIO</title>','''<title>REPLACEABLE // TRIO｜音ゲー</title>
-<meta name=description content="ブラウザですぐ遊べる音ゲー。鍵盤・太鼓・ルーレット・飛んでくる玉と、曲の途中で遊び方が切り替わる。全6曲、PCのキーボード用。">
-<link rel=canonical href="https://omoroai.com/trio/"><link rel=icon href="data:,">
-<meta property=og:type content=website><meta property=og:title content="REPLACEABLE // TRIO"><meta property=og:description content="ブラウザですぐ遊べる音ゲー。全6曲、PCのキーボード用。"><meta property=og:url content="https://omoroai.com/trio/"><meta property=og:image content="https://omoroai.com/trio/ogp.jpg"><meta name=twitter:card content=summary_large_image>''')
+r('<title>GARARI（ガラリ）</title>','''<title>GARARI（ガラリ）｜遊び方が、ガラリと変わる音ゲー</title>
+<meta name=description content="遊び方が、ガラリと変わる音ゲー。ブラウザですぐ遊べる。鍵盤・太鼓・ルーレット・トンネル・提灯斬りと、曲の途中で次々に切り替わる。全6曲、PCのキーボード用。">
+<link rel=canonical href="https://omoroai.com/garari/"><link rel=icon href="data:,">
+<meta property=og:type content=website><meta property=og:title content="GARARI（ガラリ）"><meta property=og:description content="遊び方が、ガラリと変わる音ゲー。ブラウザですぐ遊べる。全6曲、PCのキーボード用。"><meta property=og:url content="https://omoroai.com/garari/"><meta property=og:image content="https://omoroai.com/garari/ogp.jpg"><meta name=twitter:card content=summary_large_image>''')
 r('<!doctype html>','<!doctype html><html lang=ja>')
 # 映像は丸ごと取ってから再生する（配信側が途中からの読み出しに対応していなくても頭出しできる）
 r(' src="data:video/mp4;base64,@@02.mp4@@"','')

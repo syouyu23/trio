@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>REPLACEABLE // TRIO</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GARARI（ガラリ）</title>
 <style>@font-face{font-family:ShiftFace;src:url(data:font/ttf;base64,@@01.ttf@@)}
 *{box-sizing:border-box}
 :root{
@@ -232,15 +232,55 @@ footer span{
   background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.08);
 }
-</style><main><video id=v preload=auto playsinline src="data:video/mp4;base64,@@02.mp4@@"></video><canvas id=c width=1280 height=720></canvas><section id=menu><article>
+
+/* ===== タイトル画面：引き戸。ロゴは真ん中で GAR と ARI に割れて開く ===== */
+#door{position:absolute;inset:0;width:100%;height:100%;padding:0;z-index:5;overflow:hidden;container-type:inline-size}
+#door:focus-visible{outline:none}
+.leaf{
+  position:absolute;top:0;width:50%;height:100%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.1),transparent 22%,transparent 78%,rgba(0,0,0,.4)),
+    linear-gradient(90deg,transparent calc(100% - 1px),rgba(255,255,255,.1) 0) 0 0/25% 100%,
+    rgba(7,10,18,.66);
+  border-block:.9cqw solid #10151f;
+  transition:transform .4s cubic-bezier(.55,.02,.85,.5);
+}
+.leaf:before{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.24)}
+/* 引手（戸の手かけ） */
+.leaf:after{
+  content:"";position:absolute;top:73%;width:1.5cqw;height:6cqw;border-radius:.75cqw;
+  background:linear-gradient(90deg,#020409,#1b2432);border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 .4cqw .8cqw #000;
+}
+.leaf.l{left:0;border-right:.28cqw solid #eef4fb}
+.leaf.r{right:0;border-left:.28cqw solid #ff5d52}
+.leaf.l:after{right:1.6cqw}.leaf.r:after{left:1.6cqw}
+.leaf b,.leaf i{position:absolute;white-space:nowrap;-webkit-background-clip:text;background-clip:text}
+.leaf b{top:15%;font:normal 31cqw/.8 ShiftFace,sans-serif;padding-bottom:1cqw;color:transparent;filter:drop-shadow(0 .6cqw 1.6cqw rgba(0,0,0,.7))}
+.leaf.l b{right:.6cqw;background-image:linear-gradient(180deg,#fff 20%,#dbe6f1 60%,#8fa3b8 100%)}
+.leaf.r b{left:.6cqw;background-image:linear-gradient(180deg,#ff8a7c 15%,#ff5d52 55%,#c9382f 100%)}
+.leaf i{top:64.5%;font:700 2.5cqw/1 "Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.08em;color:#f4f7fb}
+.leaf.l i{right:1cqw}.leaf.r i{left:1.4cqw}
+#door u{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;padding:.8cqw 1.6cqw;border-radius:9cqw;background:#0a0f1a;border:1px solid rgba(255,255,255,.3);text-align:center;text-decoration:none;font:600 1.35cqw/1 "Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.1em;color:rgba(235,243,252,.86);transition:opacity .12s}
+#door.open{pointer-events:none}
+#door.open u{opacity:0}
+#door.open .l{transform:translateX(-101%)}
+#door.open .r{transform:translateX(101%)}
+#door.calm .leaf{transform:none;transition:opacity .4s}
+#door.calm.open .leaf{opacity:0}
+article{transition:opacity .35s ease .22s,transform .45s cubic-bezier(.2,.8,.3,1) .22s}
+.closed article{opacity:0;transform:translateY(1.6cqw)}
+.kicker span{font:normal 1.9cqw/1 ShiftFace,sans-serif;letter-spacing:.03em;color:#fff}
+.kicker span em{float:none;font:inherit;opacity:1;color:#ff5d52}
+</style><main><video id=v preload=auto playsinline src="data:video/mp4;base64,@@02.mp4@@"></video><canvas id=c width=1280 height=720></canvas><section id=menu class=closed><article inert>
 <header><button id=one>01　REPLACEABLE</button><button id=two>02　共依存</button><button id=three>03　全動おじさん</button><button id=four>04　BLOODY CHRISTMAS</button><button id=five>05　LOVE ON CREDIT</button><button id=six>06　東京安楽街</button></header>
-<div class=title-wrap><div class=kicker>NEO-ARCADE RHYTHM SYSTEM // 06 TRACKS</div><h1>REPLACEABLE</h1><div id=info>NORMAL / 150 BPM / 213 NOTES</div></div>
+<div class=title-wrap><div class=kicker><span>GAR<em>ARI</em></span>ガラリ // 06 TRACKS</div><h1>REPLACEABLE</h1><div id=info>NORMAL / 150 BPM / 213 NOTES</div></div>
 <nav><span id=keysHelp><b id=keysNames>KEYS</b><small><kbd style="background:#4fe08f">D</kbd><kbd style="background:#ff5d52">F</kbd><kbd style="background:#4db8ff">J</kbd><kbd style="background:#b99aff">K</kbd></small></span><span>ROULETTE<small>真上で SPACE</small></span><span>DRUM<small><kbd style="background:#ff5d52">F</kbd>ドン <kbd style="background:#4db8ff">J</kbd>カッ</small></span></nav>
 <div class=pick><button id=easy class=sel>NORMAL <em>213</em></button><button id=harder>HARD + SPACE <em>312</em></button></div>
 <aside><label class=speed>ノーツの速さ<input id=noteSpeed type=range min=0.5 max=3 step=0.1 value=1><output id=speedValue>×1.0</output><span><kbd>1</kbd>遅く<kbd>2</kbd>速く<small>プレイ中もOK</small></span></label><label>打音<input id=volumeFX type=range min=0 max=150 value=100><output id=gainLabel>100%</output></label><label title="＋で遅く">判定・表示<input type=range min=-200 max=200 step=5 value=0 id=delayMs><output id=delayValue>0 ms</output></label><label class=calm><input id=calmFX type=checkbox>演出をひかえめにする<small>光・動き・飛び散りを弱くする</small></label></aside>
 <div class=pick><button id=start>PLAY</button><button id=watch>AUTO PLAY</button></div>
 <footer><span>P 停止 / 再開</span><span id=tip>白いノーツは SPACE</span><span>R リトライ</span><span>Esc メニュー</span></footer>
-</article></section></main>
+</article></section><button id=door aria-label="GARARI（ガラリ）　戸を開けて曲選びへ"><span class="leaf l"><b>GAR</b><i>遊び方が、</i></span><span class="leaf r"><b>ARI</b><i>ガラリと変わる。</i></span><u>クリックか、好きなキーで開く</u></button><audio id=doorSE preload=auto src="data:audio/wav;base64,@@se_door.wav@@"></audio></main>
 <script>
 const NOZ=@@nozomi.json@@,BX=@@bloodyxmas.json@@,LC=@@loveoncredit.json@@,ANR=@@anrakugai.json@@
 // 曲ごとの設定：beat=1拍の秒数、swap=HARDで差し替える区間 [番号,NORMAL,HARD]、lead/out=区間切り替えの先読み
@@ -266,6 +306,16 @@ try{setSpeed(Number(localStorage.trioSpeed))}catch{setSpeed(1)}
 let calm=false
 try{calm=localStorage.trioCalm!=null?localStorage.trioCalm==='1':matchMedia('(prefers-reduced-motion: reduce)').matches}catch{}
 calmFX.checked=calm;calmFX.onchange=()=>{calm=calmFX.checked;try{localStorage.trioCalm=calm?1:0}catch{}}
+// タイトルの引き戸。開くまでメニューは触れない
+let doorOpen=false
+if(calm)door.classList.add('calm')
+function openDoor(){
+ if(doorOpen)return;doorOpen=true
+ door.classList.add('open');menu.classList.remove('closed');document.querySelector('article').inert=false
+ doorSE.volume=Math.min(1,.8*fxVol);doorSE.play()?.catch?.(()=>{})
+ door.blur();setTimeout(()=>door.remove(),700)
+}
+door.onclick=openDoor
 volumeFX.oninput=()=>{fxVol=Number(volumeFX.value)/100;gainLabel.textContent=volumeFX.value+'%'}
 const pressed={},samples=["@@se_keys.wav@@", "@@se_drum_f.wav@@", "@@se_drum_j.wav@@", "@@se_space.wav@@", "@@se_trace.wav@@", "@@se_hold_end.wav@@", "@@se_mash.wav@@", "@@se_clear.wav@@"]
 const anrakugaiSamples=["@@se_anrakugai_keys.wav@@", "@@se_anrakugai_drum_f.wav@@", "@@se_anrakugai_drum_j.wav@@", "@@se_anrakugai_space.wav@@", "@@se_anrakugai_trace.wav@@", "@@se_anrakugai_hold_end.wav@@", "@@se_anrakugai_mash.wav@@", "@@se_anrakugai_clear.wav@@"]
@@ -437,6 +487,7 @@ async function begin(a=autoplay){
 }
 start.onclick=()=>begin(false);watch.onclick=()=>begin(true)
 onkeydown=e=>{
+ if(!doorOpen){if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(Tab|Shift|F\d+)$/.test(e.key)){e.preventDefault();openDoor()}return}
  if(result){if(e.repeat||performance.now()-result.at<700)return
   if(e.code=='KeyR'){e.preventDefault();begin(autoplay)}else if(e.code=='Enter'||e.code=='Escape'||e.code=='NumpadEnter'){e.preventDefault();closeResult()}return}
  if(!run)return
@@ -652,6 +703,14 @@ function render(t,auto){
    X.restore()
   }else splash=null
  }
+
+ // ===== 遊び方が変わる瞬間：引き戸がガラリ。レーンが消えている間に閉まり、レーンより奥に描くのでノーツは隠れない =====
+ {let i=cuts.findIndex((x,i)=>i&&titles[parts[i][1]]!=titles[parts[i-1][1]]&&t>x-S.lead-.15&&t<x-S.lead+.7)
+  if(i>0){let q=t-cuts[i]+S.lead,shut=q<0?smooth((q+.15)/.15):1-smooth(q/.3),W=640*shut
+   if(!calm&&shut>0)for(let d of [0,1]){let x0=d?1280-W:0,x=d?1280-W:W,c=d?'#ff5d52':'#eef4fb'
+    box(x0,0,W,720,'#070a12d0');X.fillStyle='#ffffff14';for(let n=1;n<=4;n++)X.fillRect(d?x+n*160:x-n*160,0,1.5,720)
+    box(d?x:x-4,0,4,720,c);rr(d?x+20:x-40,330,20,76,10,'#04070d','#ffffff70',1.2)}
+   if(q>0&&!splash){let s=titles[parts[i][1]].replace(' + SPACE','');X.save();X.globalAlpha=.5*smooth(q/.1)*(1-smooth((q-.25)/.45));X.font='330px ShiftFace';let f=Math.min(1,1100/(X.measureText(s).width||1));X.translate(640,350);X.scale(f,f);words(0,0,s,330,WH);X.restore()}}}
 
  // Prismatic AI-sprite hit burst + shockwave ring
  const ripple=(x,y,g,c,r0,r1)=>{
