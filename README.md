@@ -10,7 +10,7 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 2. `python build.py` で `index.html` を組み立てる
 3. `node tools/check.cjs` で全譜面を自動チェックする
 
-`index.html` は直接編集しない（組み立てると消える）。約53MBあるので git には記録していない。
+`index.html` は直接編集しない（組み立てると消える）。約77MBあるので git には記録していない。
 
 ## 中身
 
