@@ -1,6 +1,6 @@
-# REPLACEABLE // TRIO
+# GARARI（ガラリ）
 
-ブラウザで遊べる音ゲー。曲・映像・譜面・UI・打音がすべて `index.html` の1ファイルに入る。
+遊び方が、ガラリと変わる音ゲー。ブラウザで遊べる（旧名 TRIO）。曲・映像・譜面・UI・打音がすべて `index.html` の1ファイルに入る。
 
 AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 
@@ -20,6 +20,8 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 - `charts/`・`chart_nozomi.py`・`chart_bloodyxmas.py` … 「全動おじさん」「BLOODY CHRISTMAS」の譜面とその作成スクリプト
 - `tools/check.cjs` … 自動チェック、`tools/import_index.py` … 完成品の `index.html` だけ渡されたときの取り込み
 - `tools/build_web.py` … サイト用に、曲と映像を別ファイルに分けて出力する
+- `tools/trio_redirect.html` … 旧URL `/trio/` から `/garari/` へ移すページ（公開時に `/trio/index.html` として置く）
+- `assets/se_door.wav` … タイトルの引き戸の音。Wikimedia Commons の「Sliding door of veranda opening.ogg」「Squeaky door.ogg」（どちらもパブリックドメイン）から作成
 - `scripts/` … クロームUIと打音を作ったときのスクリプト（参考用。別環境のパスのままなので、ここではそのまま動かない）
 
 ## 操作
