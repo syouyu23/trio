@@ -11,9 +11,9 @@ def r(a,b):
     if s.count(a)!=1:sys.exit(f'src.html の作りが変わっています（{s.count(a)}か所）: {a}')
     s=s.replace(a,b)
 r('<title>REPLACEABLE // TRIO</title>','''<title>REPLACEABLE // TRIO｜音ゲー</title>
-<meta name=description content="ブラウザですぐ遊べる音ゲー。鍵盤・太鼓・ルーレット・矢印と、曲の途中で遊び方が切り替わる。全4曲、PCのキーボード用。">
+<meta name=description content="ブラウザですぐ遊べる音ゲー。鍵盤・太鼓・ルーレット・矢印と、曲の途中で遊び方が切り替わる。全5曲、PCのキーボード用。">
 <link rel=canonical href="https://omoroai.com/trio/"><link rel=icon href="data:,">
-<meta property=og:type content=website><meta property=og:title content="REPLACEABLE // TRIO"><meta property=og:description content="ブラウザですぐ遊べる音ゲー。全4曲、PCのキーボード用。"><meta property=og:url content="https://omoroai.com/trio/"><meta property=og:image content="https://omoroai.com/trio/ogp.jpg"><meta name=twitter:card content=summary_large_image>''')
+<meta property=og:type content=website><meta property=og:title content="REPLACEABLE // TRIO"><meta property=og:description content="ブラウザですぐ遊べる音ゲー。全5曲、PCのキーボード用。"><meta property=og:url content="https://omoroai.com/trio/"><meta property=og:image content="https://omoroai.com/trio/ogp.jpg"><meta name=twitter:card content=summary_large_image>''')
 r('<!doctype html>','<!doctype html><html lang=ja>')
 # 映像は丸ごと取ってから再生する（配信側が途中からの読み出しに対応していなくても頭出しできる）
 r(' src="data:video/mp4;base64,@@02.mp4@@"','')
