@@ -26,6 +26,8 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 
 ## 操作
 
+はじめの設定。D・F・J・K・SPACE はメニューの「キー設定」で変えられ、画面の文字も一緒に変わる（ブラウザに保存）。
+
 - KEYS：D / F / J / K（帯は長押し）
 - DRUM：F（ドン）/ J（カッ）
 - SPACE / ROULETTE：Space
