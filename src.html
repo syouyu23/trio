@@ -446,7 +446,8 @@ function neonNote(x,y,w,h,r,c,label,fs,isSpace,laneIdx=-1){
   let sp=isSpace?UI_NOTE_SPACE:(laneIdx>=0&&laneIdx<4?UI_NOTES[laneIdx]:null);
   if(sp&&sp.complete&&sp.naturalWidth){
     X.shadowColor=hexa(c,isSpace?.55:.72);X.shadowBlur=12;
-    X.drawImage(sp,x-3,y-2,w+6,h+4);
+    // DFJKの画像は余白が左と下に偏っているので、絵の部分（中心 134.5,21.5）だけを切り出してレーンと判定位置の中央に置く
+    if(isSpace)X.drawImage(sp,x-3,y-2,w+6,h+4);else X.drawImage(sp,32,0,205,43,x-2,y+h/2-14,w+4,28);
     X.shadowBlur=0;
     X.strokeStyle='#050810cc';X.lineWidth=3.5;X.font=fs+'px ShiftFace';X.textAlign='center';X.textBaseline='middle';
     X.strokeText(label,x+w/2,y+h/2+1);
@@ -549,20 +550,26 @@ function render(t,auto){
  // ===== MODE: KEYS / KEYS + SPACE =====
  if(m=='K'||m=='M'){X.save();X.globalAlpha=show
   let keyX=j=>640+(j-1.5)*119+(m=='M'?(j<2?-56:56):0),l=keyX(0)-64,r=keyX(3)+64,W=r-l
+  let cols=[0,1,2,3].map(j=>({x:keyX(j),c:keyColors[j],s:'DFJK'[j],key:LANES[j],on:e=>e.m==0&&e.j==j}));
+  if(m=='M')cols.push({x:640,c:WH,s:'SPACE',key:'space',on:e=>e.m==1})
+  // レーンの境目（両端を含む）
+  let xs=cols.map(q=>q.x).sort((a,b)=>a-b),edge=[xs[0]-59.5,...xs.slice(1).map((x,i)=>(x+xs[i])/2),xs[xs.length-1]+59.5]
   // Sleek obsidian highway deck
   gbox(l,-20,W,672,18,.68,.42)
   // 2K Pro Cyber-Chrome Highway Frame (judgement bar aligned to JL=560)
   if(UI_KEYS_FRAME.complete&&UI_KEYS_FRAME.naturalWidth){
-    let fw=W/0.72,fh=700;
-    X.drawImage(UI_KEYS_FRAME,640-fw/2,-18,fw,fh);
+    // 枠の画像は4レーン用（内側 x=103〜435、1レーン83px）。左右の柱・上下の帯・判定バーに分けて、実際のレーン幅に合わせる
+    let f=UI_KEYS_FRAME,ky=700/880,rail=129,x0=edge[0],x1=edge[edge.length-1];
+    let part=(sx,sy,sw,sh,x,w)=>X.drawImage(f,sx,sy,sw,sh,x,sy*ky-18,w,sh*ky);
+    part(103,0,332,84,x0,x1-x0);part(103,846,332,34,x0,x1-x0);
+    for(let i=1;i<edge.length-1;i++)for(let [a,b] of [[84,690],[765,846]])box(edge[i]-.75,a*ky-18,1.5,(b-a)*ky,'#35c6d0a8');
+    for(let i=0;i<edge.length-1;i++)part(103+83*(m=='M'?[0,1,2,1,2]:[0,1,2,3])[i],690,83,75,edge[i],edge[i+1]-edge[i]+.5);
+    part(0,0,103,880,x0-rail,rail+.5);part(435,0,102,880,x1-.5,rail);
   }else{
     let railG=X.createLinearGradient(0,0,0,652);railG.addColorStop(0,'#4db8ff88');railG.addColorStop(.55,'#ffffffcc');railG.addColorStop(1,'#ff5d52aa')
     box(l,0,3,652,railG);box(r-3,0,3,652,railG)
+    for(let x of edge.slice(1,-1))box(x,0,1,648,'#ffffff22')
   }
-  let cols=[0,1,2,3].map(j=>({x:keyX(j),c:keyColors[j],s:'DFJK'[j],key:LANES[j],on:e=>e.m==0&&e.j==j}));
-  if(m=='M')cols.push({x:640,c:WH,s:'SPACE',key:'space',on:e=>e.m==1})
-  let xs=cols.map(q=>q.x).sort((a,b)=>a-b);
-  for(let i=1;i<xs.length;i++)box((xs[i]+xs[i-1])/2,0,1,648,'#ffffff22')
   // Beat-synced grid lines
   for(let q=0;q<10;q++){let y=JL-(q+1-phase)*545*speed*S.beat;if(y>0)box(l+4,y,W-8,q===0?1.5:1,q===0?'#ffffff38':'#ffffff1c')}
   // Luminous neon-chrome judgement bar
