@@ -197,6 +197,9 @@ em{float:right;font:700 .95cqw/1.5 monospace;opacity:.85}
 
 /* Sliders */
 aside .speed{grid-column:1/-1;justify-content:flex-start;gap:.7cqw}
+aside .calm{grid-column:1/-1;justify-content:flex-start;cursor:pointer}
+aside .calm input{margin:0;width:1.05cqw;height:1.05cqw;accent-color:#4db8ff}
+aside .calm small{display:inline;margin:0 0 0 .3cqw;font-size:.8cqw;opacity:.7}
 aside .speed input{flex:1;min-width:0}
 aside .speed span{display:flex;align-items:center;gap:.3cqw;white-space:nowrap}
 aside .speed kbd{background:#e6f3ff;color:#0a0e17}
@@ -230,9 +233,9 @@ footer span{
 </style><main><video id=v preload=auto playsinline src="data:video/mp4;base64,@@02.mp4@@"></video><canvas id=c width=1280 height=720></canvas><section id=menu><article>
 <header><button id=one>01　REPLACEABLE</button><button id=two>02　共依存</button><button id=three>03　全動おじさん</button><button id=four>04　BLOODY CHRISTMAS</button><button id=five>05　LOVE ON CREDIT</button><button id=six>06　東京安楽街</button></header>
 <div class=title-wrap><div class=kicker>NEO-ARCADE RHYTHM SYSTEM // 06 TRACKS</div><h1>REPLACEABLE</h1><div id=info>NORMAL / 150 BPM / 213 NOTES</div></div>
-<nav><span>KEYS<small><kbd style="background:#4fe08f">D</kbd><kbd style="background:#ff5d52">F</kbd><kbd style="background:#4db8ff">J</kbd><kbd style="background:#b99aff">K</kbd></small></span><span>ROULETTE<small>真上で SPACE</small></span><span>DRUM<small><kbd style="background:#ff5d52">F</kbd>ドン <kbd style="background:#4db8ff">J</kbd>カッ</small></span><span id="traceHelp">TRACE<small><kbd style="background:#ff5d52">←</kbd><kbd style="background:#ffd23f">↓</kbd><kbd style="background:#4fe08f">↑</kbd><kbd style="background:#4db8ff">→</kbd></small></span></nav>
+<nav><span>KEYS<small><kbd style="background:#4fe08f">D</kbd><kbd style="background:#ff5d52">F</kbd><kbd style="background:#4db8ff">J</kbd><kbd style="background:#b99aff">K</kbd></small></span><span>ROULETTE<small>真上で SPACE</small></span><span>DRUM<small><kbd style="background:#ff5d52">F</kbd>ドン <kbd style="background:#4db8ff">J</kbd>カッ</small></span><span id="traceHelp">TRACE<small><kbd style="background:#4fe08f">D</kbd><kbd style="background:#ff5d52">F</kbd><kbd style="background:#4db8ff">J</kbd><kbd style="background:#b99aff">K</kbd></small></span></nav>
 <div class=pick><button id=easy class=sel>NORMAL <em>213</em></button><button id=harder>HARD + SPACE <em>312</em></button></div>
-<aside><label class=speed>ノーツの速さ<input id=noteSpeed type=range min=0.5 max=3 step=0.1 value=1><output id=speedValue>×1.0</output><span><kbd>1</kbd>遅く<kbd>2</kbd>速く<small>プレイ中もOK</small></span></label><label>打音<input id=volumeFX type=range min=0 max=150 value=100><output id=gainLabel>100%</output></label><label title="＋で遅く">判定・表示<input type=range min=-200 max=200 step=5 value=0 id=delayMs><output id=delayValue>0 ms</output></label></aside>
+<aside><label class=speed>ノーツの速さ<input id=noteSpeed type=range min=0.5 max=3 step=0.1 value=1><output id=speedValue>×1.0</output><span><kbd>1</kbd>遅く<kbd>2</kbd>速く<small>プレイ中もOK</small></span></label><label>打音<input id=volumeFX type=range min=0 max=150 value=100><output id=gainLabel>100%</output></label><label title="＋で遅く">判定・表示<input type=range min=-200 max=200 step=5 value=0 id=delayMs><output id=delayValue>0 ms</output></label><label class=calm><input id=calmFX type=checkbox>演出をひかえめにする<small>光・動き・飛び散りを弱くする</small></label></aside>
 <div class=pick><button id=start>PLAY</button><button id=watch>AUTO PLAY</button></div>
 <footer><span>P 停止 / 再開</span><span id=tip>白いノーツは SPACE</span><span>R リトライ</span><span>Esc メニュー</span></footer>
 </article></section></main>
@@ -258,6 +261,9 @@ let speed=1,speedAt=-1e6
 function setSpeed(x){speed=Math.round(Math.min(3,Math.max(.5,x||1))*10)/10;noteSpeed.value=speed;speedValue.textContent='×'+speed.toFixed(1);try{localStorage.trioSpeed=speed}catch{}}
 noteSpeed.oninput=()=>setSpeed(Number(noteSpeed.value))
 try{setSpeed(Number(localStorage.trioSpeed))}catch{setSpeed(1)}
+let calm=false
+try{calm=localStorage.trioCalm!=null?localStorage.trioCalm==='1':matchMedia('(prefers-reduced-motion: reduce)').matches}catch{}
+calmFX.checked=calm;calmFX.onchange=()=>{calm=calmFX.checked;try{localStorage.trioCalm=calm?1:0}catch{}}
 volumeFX.oninput=()=>{fxVol=Number(volumeFX.value)/100;gainLabel.textContent=volumeFX.value+'%'}
 const pressed={},samples=["@@se_keys.wav@@", "@@se_drum_f.wav@@", "@@se_drum_j.wav@@", "@@se_space.wav@@", "@@se_trace.wav@@", "@@se_hold_end.wav@@", "@@se_mash.wav@@", "@@se_clear.wav@@"]
 const anrakugaiSamples=["@@se_anrakugai_keys.wav@@", "@@se_anrakugai_drum_f.wav@@", "@@se_anrakugai_drum_j.wav@@", "@@se_anrakugai_space.wav@@", "@@se_anrakugai_trace.wav@@", "@@se_anrakugai_hold_end.wav@@", "@@se_anrakugai_mash.wav@@", "@@se_anrakugai_clear.wav@@"]
@@ -270,11 +276,12 @@ async function setup(){
  bank=await Promise.all(samples.map(s=>ac.decodeAudioData(Uint8Array.from(atob(s),a=>a.charCodeAt(0)).buffer)))
  bankAnr=await Promise.all(anrakugaiSamples.map(async s=>ac.decodeAudioData(typeof getBytes=='function'?await getBytes(s):Uint8Array.from(atob(s),a=>a.charCodeAt(0)).buffer)))
  }}
-function playFX(e,when=0){
+function playFX(e,when=0,streak=justRun){
  let b=curBank(),id=e.m==0?(e.tx!=null?4:0):e.m==1?3:e.j==1?1:2
  let o=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner()
  o.buffer=b[id];o.playbackRate.value=song==5?(id==0||id==4?[1,1.1892,1.3348,1.4983][e.j]:1):(id==0?[.94,1,1.06,1.13][e.j]:id==4?[.95,1,1.07,1.15][e.j]:1)
  p.pan.value=(id==0||id==4)?(e.j-1.5)*.22:id==1?-.12:id==2?.12:0
+ o.playbackRate.value*=id==1||id==2?lift(streak)**.4:lift(streak)
  g.gain.value=fxVol*[.86,.84,.78,.72,.78][id]
  o.connect(g).connect(p).connect(bus);o.start(Math.max(0,when));if(when)scheduled.push(o)
 }
@@ -316,26 +323,53 @@ function layoutTrace(){
 // 残り u（1→0）のときの飛んでいる位置
 function flight(e,u){let s=e.wave*Math.sin(u*2*pi*e.turns)*Math.min(1,u*2.5),d=470*u;return[e.tx+e.dx*d-e.dy*s,e.ty+e.dy*d+e.dx*s]}
 let traceGroups=[]
-const mult=()=>chain<30?1:chain<100?2:chain<200?3:4
+const chainMult=()=>chain<30?1:chain<100?2:chain<200?3:4,mult=()=>chainMult()*(feverOn?2:1)
 let bump=0
-function combo1(t){let old=mult();high=Math.max(high,++chain);bump=1;if((chain%100==0||mult()>old)&&!autoplay)chime()}
+// ===== フィーバー =====
+// 叩くと fever が 0→1 にたまり、満タンで突入。得点2倍。JUST をつなぐと延びる（最長 FEVER_MAX 秒）
+const FEVER_SEC=8,FEVER_MAX=16
+let fever=0,feverOn=false,feverStart=0,feverEnd=0,feverNeed=40,hot=[],justRun=0,justN=0,goodN=0,scoreBump=0,splash=null,pops=[],sparks=[],result=null
+function resetFx(){fever=0;feverOn=false;feverEnd=0;justRun=justN=goodN=0;scoreBump=0;splash=null;pops=[];sparks=[];result=null}
+// 開始から15〜20秒で1回目に入れる量にそろえ、音の多い盛り上がる場面ではたまりやすくする
+function planFever(){feverNeed=Math.max(24,chart.length/10)
+ let den=cuts.map((c,i)=>{let end=cuts[i+1]??duration;return chart.filter(e=>e.t>=c&&e.t<end).length/Math.max(1,end-c)}),line=[...den].sort((a,b)=>b-a)[Math.max(0,Math.ceil(den.length/3)-1)]
+ hot=den.map(d=>d>=line)}
+function addFever(v,t){
+ if(feverOn){feverEnd=Math.min(feverStart+FEVER_MAX,feverEnd+v*FEVER_SEC/feverNeed);return}
+ fever+=v*(hot[Math.max(0,cuts.findLastIndex(x=>x<=t))]?1.6:1)/feverNeed
+ if(fever>=1){fever=1;feverOn=true;feverStart=t;feverEnd=t+FEVER_SEC;splash={a:'FEVER',b:'×2',fever:true,at:performance.now()}
+  if(bank){sample(3,1,.7);[1,1.25,1.5,2].forEach((q,i)=>sample(7,q,.42,ac.currentTime+i*.06))}}}
+function loseFever(){justRun=0;if(feverOn)feverEnd-=1;else fever=Math.max(0,fever-.08)}
+// コンボの段階（色・大きさ・火花・枠の光が育つ）
+const TIERS=[0,30,50,100,200,300,500],TIER_COLOR=['#ffffff','#4db8ff','#4fe08f','#ffd23f','#ff9a3d','#ff5d52','#ff7ae0'],TIER_SIZE=[106,106,112,120,130,140,150]
+const tier=()=>TIERS.findLastIndex(n=>chain>=n)
+// 連続 JUST で打音が少しずつ上がる
+const lift=n=>2**([0,2,3,5][n<16?0:n<40?1:n<80?2:3]/12)
+function hitPos(e){let m=parts[Math.max(0,cuts.findLastIndex(x=>x<=e.t))][1]
+ return isTrace(e)?[e.tx,e.ty,keyColors[e.j]]:e.m==4?[227,m=='B'?346:366,e.j==1?rose:mint]:e.m==0?[holdX(e),JL,keyColors[e.j]]:m=='A'?[640,162,WH]:m=='B'?[227,450,WH]:[640,JL,WH]}
+function spray(x,y,c,n,power=1){if(calm)return
+ for(let i=0;i<n&&sparks.length<150;i++){let a=-pi*Math.random(),q=(140+320*Math.random())*power;sparks.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,c:i%3?c:'#ffffff',r:1.5+2*Math.random(),l:0,max:.3+.3*Math.random()})}}
+function moveSparks(dt){for(let q of sparks){q.l+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=620*dt}sparks=sparks.filter(q=>q.l<q.max)
+ X.save();X.globalCompositeOperation='lighter';for(let q of sparks){X.globalAlpha=1-q.l/q.max;X.fillStyle=q.c;X.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}X.restore()}
+function combo1(t){let old=chainMult();high=Math.max(high,++chain);bump=1;if((chain%100==0||chainMult()>old)&&!autoplay)chime()
+ if((chain==50||chain%100==0)&&!(splash?.fever&&performance.now()-splash.at<700))splash={a:chain+'',b:'CHAIN',at:performance.now()}}
 // 節目の音：既存の打音の高さを変えて3つ重ねる
 function chime(){if(!bank)return;(song==5?[1,1.1892,1.4983]:[1,1.25,1.5]).forEach((q,i)=>sample(7,q,.48,ac.currentTime+i*.052))}
 function sample(id,rate,vol,at=0){let o=ac.createBufferSource(),g=ac.createGain();o.buffer=curBank()[id];o.playbackRate.value=rate;g.gain.value=fxVol*vol;o.connect(g).connect(bus);o.start(at);if(at&&autoplay)scheduled.push(o)}
-// TRACE だけ矢印キー（左手は WASD でも同じ）。ほかは D F J K、太鼓は F / J
-const LANES=['d','f','j','k'],ARROWS=['left','down','up','right'],DIR={left:0,down:1,up:2,right:3,a:0,s:1,w:2,d:3},SPACE='space'
-const CODE={ArrowLeft:'left',ArrowDown:'down',ArrowUp:'up',ArrowRight:'right',KeyA:'a',KeyS:'s',KeyW:'w',KeyD:'d',KeyF:'f',KeyJ:'j',KeyK:'k'}
-const isTrace=e=>e.tx!=null,keyOf=e=>e.m==1?SPACE:e.m==4?(e.j==1?'f':'j'):isTrace(e)?ARROWS[e.j]:LANES[e.j]
-const matches=(e,k)=>isTrace(e)?DIR[k]===e.j:k===keyOf(e)
+// TRACE も D F J K。太鼓は F / J
+const LANES=['d','f','j','k'],SPACE='space'
+const CODE={KeyD:'d',KeyF:'f',KeyJ:'j',KeyK:'k'}
+const isTrace=e=>e.tx!=null,keyOf=e=>e.m==1?SPACE:e.m==4?(e.j==1?'f':'j'):LANES[e.j]
+const matches=(e,k)=>k===keyOf(e)
 const holdX=e=>640+(e.j-1.5)*119+(parts[Math.max(0,cuts.findLastIndex(x=>x<=e.t))][1]=='M'?(e.j<2?-56:56):0)
 function release(k){let t=clock()-offset
  for(let e of special)if(e.m==0&&e.holding&&matches(e,k)){if(t>=e.t+e.d-.13)holdEnd(e,t);else{e.holding=false;e.broken=true;last='DROP';when=t}}}
-function holdEnd(e,t){e.holding=false;e.fin=t;points+=300*mult();combo1(t);last='HOLD!';when=t;if(!autoplay&&bank)sample(5,1,.62)}
-function mash(e,t){e.n=(e.n||0)+1;points+=30*mult();combo1(t);e.last=performance.now();
+function holdEnd(e,t){e.holding=false;e.fin=t;points+=300*mult();combo1(t);addFever(1,t);last='HOLD!';when=t;if(!autoplay&&bank)sample(5,1,.62)}
+function mash(e,t){e.n=(e.n||0)+1;points+=30*mult();combo1(t);addFever(.3,t);e.last=performance.now();if(!calm)spray(640+(Math.random()-.5)*300,350,rose,2,1.2);
  
  if(!autoplay&&bank)sample(6,1+Math.min(1,e.n/e.goal)*.82,.68)
  if(e.n==e.goal){points+=1000*mult();if(!autoplay)chime()}}
-function hit(e,t){e.at=t;let good=Math.abs(t-e.t)<.065;e.ok=e.done=true;combo1(t);total++;gauge=Math.min(1,gauge+1.25/chart.length);points+=(good?100:65)*mult();if(e.d&&e.m==0){e.holding=true;e.tick=0}last=good?'JUST':'GOOD';when=t
+function hit(e,t){e.at=t;let good=Math.abs(t-e.t)<.065;e.ok=e.done=true;combo1(t);total++;gauge=Math.min(1,gauge+1.25/chart.length);let gain=(good?100:65)*mult();points+=gain;good?(justN++,justRun++):(goodN++,justRun>>=1);scoreBump=1;pops.push({s:'+'+gain,at:performance.now(),x:Math.random()*70,c:feverOn?'#ffd23f':good?'#8ad4ff':'#ffffff'});if(pops.length>6)pops.shift();{let[x,y,c]=hitPos(e);if(good)spray(x,y,feverOn?'#ffd23f':c,Math.min(9,3+tier())+(feverOn?3:0))}addFever(good?1:.5,t);if(e.d&&e.m==0){e.holding=true;e.tick=0}last=good?'JUST':'GOOD';when=t
 if(!autoplay)playFX(e)}
 function judge(key,eventTime=performance.now()){if(!run||paused)return;let t=clock()-offset-Math.min(.055,Math.max(0,(performance.now()-eventTime)/1000)),best,dist=1
 let z=special.find(e=>e.m==5&&!e.done&&t>=e.t-.1&&t<=e.t+e.d);if(z){mash(z,t);return}
@@ -346,11 +380,12 @@ let ok=matches(e,key)
 if(ok&&dt<dist){best=e;dist=dt}}
 if(best)hit(best,t)}
 function mouse(e){let r=c.getBoundingClientRect();mx=(e.clientX-r.left)*1280/r.width;my=(e.clientY-r.top)*720/r.height}
-c.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();mouse(e);judge('click')}
+c.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();if(result){if(performance.now()-result.at>700)closeResult();return}mouse(e);judge('click')}
 v.addEventListener("loadedmetadata",()=>{if(!run)v.currentTime=8},{once:true});function choose(n){level=n;
  for(let [i,u,vv] of SONGS[song].swap)parts[i][1]=n?vv:u;
 easy.classList.toggle('sel',!n);harder.classList.toggle('sel',!!n);chart=levels[n].map(([f,j,m,d])=>({t:song?f:f/50+.007-.000025*f/50,j,m,d:song>=2&&d||0}));special=chart.filter(e=>e.d);special.forEach(e=>{if(e.m==5)e.goal=Math.ceil(e.d*(n?9:6))});
 if(song)traceGroups=layoutTrace();
+planFever();
 info.textContent=(n?'HARD':'NORMAL')+'   /   '+SONGS[song].bpm+' BPM   /   '+chart.length+' NOTES'}
 easy.onclick=()=>choose(0);harder.onclick=()=>choose(1)
 
@@ -365,7 +400,7 @@ function clock(){
  return ac.currentTime-origin-lag
 }
 function halt(){
- serial++;run=false;v.pause();if(src){src.onended=null;src.stop();src=null}
+ serial++;run=false;v.pause();v.style.transform='';if(src){src.onended=null;src.stop();src=null}
  for(let o of scheduled)try{o.stop()}catch{}scheduled=[];paused=false
 }
 function pause(){if(!run||paused)return;paused=true;v.pause();ac.suspend()}
@@ -375,12 +410,12 @@ async function begin(a=autoplay){
  try{
  await setup()
  if(!track)track=await ac.decodeAudioData(Uint8Array.from(atob(['@@08.m4a@@','@@07.m4a@@','@@nozomi.m4a@@','@@bloodyxmas.m4a@@','@@loveoncredit.m4a@@','@@anrakugai.m4a@@'][song]),a=>a.charCodeAt(0)).buffer)
- chart.forEach(e=>{e.ok=e.done=e.holding=e.broken=false;e.n=e.tick=0;delete e.at;delete e.fin});bump=0;gauge=0
+ chart.forEach(e=>{e.ok=e.done=e.holding=e.broken=false;e.n=e.tick=0;delete e.at;delete e.fin});bump=0;gauge=0;resetFx()
  total=chain=points=high=0;when=-1;v.muted=true;v.currentTime=0
  src=ac.createBufferSource();src.buffer=track;let backing=ac.createGain();backing.gain.value=.88;src.connect(backing).connect(ac.destination)
  origin=ac.currentTime+1.2
  src.start(origin)
- if(autoplay)for(let e of chart){if(e.m==5){for(let i=0;i*.1014<e.d;i++){sample(6,1+Math.min(1,i/e.goal)*.82,.65,origin+e.t+i*.1014);if(i+1==e.goal)[1,1.25,1.5].forEach((q,k)=>sample(7,q,.45,origin+e.t+i*.1014+k*.052))}}else{playFX(e,origin+e.t-.006);if(e.d)sample(5,1,.62,origin+e.t+e.d)}}
+ let streak=0;if(autoplay)for(let e of chart){if(e.m==5){for(let i=0;i*.1014<e.d;i++){sample(6,1+Math.min(1,i/e.goal)*.82,.65,origin+e.t+i*.1014);if(i+1==e.goal)[1,1.25,1.5].forEach((q,k)=>sample(7,q,.45,origin+e.t+i*.1014+k*.052))}}else{playFX(e,origin+e.t-.006,streak++);if(e.d)sample(5,1,.62,origin+e.t+e.d)}}
  run=true;menu.style.display='none'
  let token=serial
  setTimeout(()=>{if(run&&serial===token&&!paused)v.play().catch(()=>{})},1200)
@@ -389,6 +424,8 @@ async function begin(a=autoplay){
 }
 start.onclick=()=>begin(false);watch.onclick=()=>begin(true)
 onkeydown=e=>{
+ if(result){if(e.repeat||performance.now()-result.at<700)return
+  if(e.code=='KeyR'){e.preventDefault();begin(autoplay)}else if(e.code=='Enter'||e.code=='Escape'||e.code=='NumpadEnter'){e.preventDefault();closeResult()}return}
  if(!run)return
  let k=({...CODE,Space:'space',KeyP:'pause',Escape:'menu',KeyR:'retry',Digit1:'slower',Digit2:'faster',Numpad1:'slower',Numpad2:'faster'})[e.code]
  if(!k)return
@@ -401,13 +438,56 @@ onkeydown=e=>{
  if(autoplay)return;pressed[k]=performance.now();judge(k,e.timeStamp)
 }
 onkeyup=e=>{let k=CODE[e.code];if(k&&run&&!autoplay)release(k)}
-onblur=()=>{if(run&&!autoplay)for(let k of LANES)release(k);pause();down=false};function finish(){halt();menu.style.display='grid';info.textContent=(gauge>=.8?'CLEAR  ':'FAILED  ')+(autoplay?'AUTO  ':'')+(level?'HARD  ':'NORMAL  ')+total+' / '+chart.length+' HIT    ·    MAX '+high+'    ·    '+points+' PTS';start.textContent='RETRY'}
+onblur=()=>{if(run&&!autoplay)for(let k of LANES)release(k);pause();down=false};function finish(){halt()
+ let n=chart.filter(e=>e.m!=5).length,miss=n-justN-goodN,acc=(justN+goodN*.65)/Math.max(1,n),drop=chart.some(e=>e.broken)
+ let rank=acc>=.99?'SSS':acc>=.96?'SS':acc>=.92?'S':acc>=.85?'A':acc>=.75?'B':acc>=.6?'C':'D',key='trioBest:'+SONGS[song].name+':'+level,best=0
+ if(!autoplay)try{best=Number(localStorage[key])||0;if(points>best)localStorage[key]=points}catch{}
+ result={at:performance.now(),step:0,n,miss,acc,rank,clear:gauge>=.8,best,record:!autoplay&&points>best&&points>0,full:miss||drop?'':goodN?'FULL COMBO':'ALL JUST'}
+ sparks=[];splash=null
+ info.textContent=(gauge>=.8?'CLEAR  ':'FAILED  ')+(autoplay?'AUTO  ':'')+(level?'HARD  ':'NORMAL  ')+total+' / '+chart.length+' HIT    ·    MAX '+high+'    ·    '+points+' PTS';start.textContent='RETRY'}
+function closeResult(){result=null;sparks=[];menu.style.display='grid'}
+const RANK_COLOR={SSS:'#ffd23f',SS:'#ffd23f',S:'#ffd23f',A:'#ff5d52',B:'#4db8ff',C:'#4fe08f',D:'#b7c4d4'}
+function drawResult(){
+ let now=performance.now(),R=result,el=(now-R.at)/1000,dt=Math.min(.05,(now-(render.was||0))/1000),S=SONGS[song],col=RANK_COLOR[R.rank],top=R.rank[0]=='S';render.was=now
+ const cue=(n,at,f)=>{if(R.step<n&&el>=at){R.step=n;if(bank)f()}},ROLL=1.2,STAMP=1.95
+ // 音：スコアが回る間は少しずつ高く、ランクで「ドン」
+ for(let i=0;i<14;i++)cue(i+1,.5+i*ROLL/14,()=>sample(0,.8+i*.05,.3))
+ cue(20,STAMP,()=>{sample(1,.62,1);sample(3,.75,.8);if(R.clear)chime();spray(930,300,col,60,1.6);spray(930,300,'#ffffff',30,2.1)})
+ if(R.full)cue(21,STAMP+.65,()=>{chime();sample(3,1.2,.6);spray(300,560,'#ffd23f',40,1.6);spray(980,560,'#ffd23f',40,1.6)})
+ if(R.record)cue(22,STAMP+1.25,()=>{[1.5,1.9,2.25].forEach((q,i)=>sample(7,q,.45,ac.currentTime+i*.07));spray(330,250,'#4fe08f',30,1.4)})
+ X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;shade(0);X.clearRect(0,0,1280,720)
+ const pane=(a,f)=>{if(a<=0)return;X.save();X.globalAlpha=Math.min(1,a);f(smooth(a));X.restore()}
+ X.globalAlpha=smooth(el/.3);X.fillStyle='#05080fd0';X.fillRect(0,0,1280,720);X.globalAlpha=1
+ // ランクの後ろの光
+ let since=el-STAMP
+ if(since>0&&top){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=(calm?.14:.3)*smooth(since/.4);X.beginPath();X.arc(930,300,1100,0,2*pi)
+  let cg=X.createConicGradient(calm?0:el*.25,930,300);for(let i=0;i<=16;i++)cg.addColorStop(i/16,hexa(col,i%2?0:1));X.fillStyle=cg;X.fill();X.restore()}
+ // 強く押したときだけ画面がゆれる
+ let shake=since>0&&!calm?9*Math.exp(-since*9):0;X.translate(shake*Math.sin(el*95),shake*Math.cos(el*83))
+ pane(el/.3,()=>{words(70,62,'RESULT',30,'#8ad4ff','left');S.jp?mincho(70,112,S.name,46,WH):words(70,112,S.name,46,WH,'left')
+  words(70,158,(autoplay?'AUTO · ':'')+(level?'HARD':'NORMAL'),22,level?'#ffb4ad':'#9ed8ff','left')})
+ let u=Math.min(1,Math.max(0,(el-.5)/ROLL)),roll=u>=1?points:points*(1-(1-u)**3)
+ pane((el-.4)/.2,()=>{words(70,214,'SCORE',20,'#d0e4f8','left');X.shadowColor='#4db8ff';X.shadowBlur=16;words(70,276,comma(roll),96+(u<1?0:10*Math.exp(-(el-.5-ROLL)*9)),WH,'left')})
+ ;[['JUST',justN,'#8ad4ff'],['GOOD',goodN,'#ffd23f'],['MISS',R.miss,rose],['MAX CHAIN',high,WH]].forEach(([k,n,c],i)=>pane((el-.8-i*.14)/.2,z=>{let y=400+i*48,x=70-40*(1-z)
+  words(x,y,k,24,c,'left');words(x+430,y,n+'',36,WH,'right');X.fillStyle='#ffffff18';X.fillRect(x,y+22,430,1.5)
+  if(i<3){X.fillStyle=c;X.fillRect(x,y+22,430*z*n/Math.max(1,R.n),2.5)}}))
+ if(since>0){let z=1+(calm?.15:1.7)*Math.exp(-since*15);X.save();X.globalAlpha=Math.min(1,since/.07);X.translate(930,300);X.rotate(-.06);X.scale(z,z)
+  X.font='330px ShiftFace';let f=Math.min(1,480/(X.measureText(R.rank).width||1));X.scale(f,f)
+  X.shadowColor=col;X.shadowBlur=46;words(0,0,R.rank,330,col);X.shadowBlur=0;X.lineWidth=4;X.strokeStyle='#ffffffb0';X.textAlign='center';X.textBaseline='middle';X.font='330px ShiftFace';X.strokeText(R.rank,0,0);X.restore()
+  pane((since-.2)/.2,()=>words(930,482,(R.clear?'CLEAR':'FAILED')+'   '+(Math.floor(R.acc*1000)/10).toFixed(1)+'%',34,R.clear?WH:'#ff9d96'))}
+ if(R.full)pane((since-.65)/.12,()=>{let z=1+.4*Math.exp(-(since-.65)*12)*(calm?0:1),g=X.createLinearGradient(-260,0,260,0);for(let i=0;i<=5;i++)g.addColorStop(i/5,'hsl('+((calm?0:el*80)+i*60)%360+' 95% 70%)')
+  X.translate(930,556);X.scale(z,z);X.shadowColor='#ffd23f';X.shadowBlur=24;words(0,0,R.full+'!',76,g)})
+ if(R.record)pane((since-1.25)/.12,()=>{X.shadowColor='#4fe08f';X.shadowBlur=18;words(70,342,'NEW RECORD!',32+10*Math.exp(-(since-1.25)*9),'#4fe08f','left');if(R.best)words(250,344,'+'+comma(points-R.best),22,WH,'left')})
+ else if(R.best)pane((since-.3)/.2,()=>words(70,342,'BEST  '+comma(R.best),22,'#d0e4f8','left'))
+ X.setTransform(1,0,0,1,0,0);moveSparks(dt)
+ pane((el-1)/.3,()=>words(640,676,'R もう1回　　Enter メニュー',22,'#cde2f7'))
+}
 const X=ctx,white='#fffaf0',mint='#4db8ff',rose='#ff5d52',gold='#ffffff',ink='#131310'
 function smooth(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
 function weights(t){let k=Math.max(0,cuts.findLastIndex(a=>a<=t+.6)),r=smooth((t-cuts[k]+.6)/1.2),w=[0,0,0,0,0];w[k%5]=r;w[Math.max(0,k-1)%5]+=1-r;return w}
 function words(x,y,s,h,color=white,align='center',tilt=0){X.save();X.translate(x,y);X.transform(1,0,-tilt,1,0,0);X.font=h+'px ShiftFace';X.textAlign=align;X.textBaseline='middle';X.fillStyle=color;X.fillText(s,0,0);X.restore()}
 const blend=(w,ar)=>w.reduce((v,u,i)=>v+u*ar[i],0)
-const keyColors=['#4fe08f',rose,mint,'#b99aff'],dirColors=[rose,'#ffd23f','#4fe08f',mint]
+const keyColors=['#4fe08f',rose,mint,'#b99aff']
 const titles={T:'TRACE',K:'KEYS',D:'DRUM',A:'ROULETTE',M:'KEYS + SPACE',B:'DRUM + SPACE'},tint={T:'#ffd690',K:mint,D:rose,A:gold,M:gold,B:gold}
 const beats1=[0.278, 0.84943, 1.42086, 1.99229, 2.56371, 3.13514, 3.70657, 4.278, 4.84943, 5.42061, 5.99179, 6.56296, 7.13414, 7.70532, 8.2765, 8.84768, 9.41886, 9.99029, 10.56171, 11.13314, 11.70457, 12.27625, 12.84793, 13.41961, 13.99129, 14.56271, 15.13414, 15.70557, 16.277, 16.84843, 17.41986, 17.99129, 18.56271, 19.13414, 19.70557, 20.277, 20.84843, 21.42011, 21.99179, 22.56346, 23.13514, 23.70657, 24.278, 24.84943, 25.42086, 25.99204, 26.56321, 27.13439, 27.70557, 28.27675, 28.84793, 29.41911, 29.99029, 30.56171, 31.13314, 31.70457, 32.276, 32.84743, 33.41886, 33.99029, 34.56171, 35.13289, 35.70407, 36.27525, 36.84643, 37.41761, 37.98879, 38.55996, 39.13114, 39.70257, 40.274, 40.84543, 41.41686, 41.98804, 42.55921, 43.13039, 43.70157, 44.27325, 44.84493, 45.41661, 45.98829, 46.55971, 47.13114, 47.70257, 48.274, 48.84393, 49.41386, 49.98379, 50.55371, 51.12389, 51.69407, 52.26425, 52.83443, 53.40536, 53.97629, 54.54721, 55.11814, 55.68907, 56.26, 56.83093, 57.40186, 57.97229, 58.54271, 59.11314, 59.68357, 60.25375, 60.82393, 61.39411, 61.96429, 62.53496, 63.10564, 63.67632, 64.247, 64.81818, 65.38936, 65.96054, 66.53171, 67.10264, 67.67357, 68.2445, 68.81543, 69.38536, 69.95529, 70.52521, 71.09514, 71.66557, 72.236, 72.80643, 73.37686, 73.94754, 74.51821, 75.08889, 75.65957, 76.23, 76.80043, 77.37086, 77.94129, 78.51171, 79.08214, 79.65257, 80.223, 80.79343, 81.36386, 81.93429, 82.50471, 83.07514, 83.64557, 84.216, 84.78643, 85.35686, 85.92729, 86.49771, 87.06814, 87.63857, 88.209, 88.77943, 89.34986, 89.92004, 90.49021, 91.06039, 91.63057, 92.20025, 92.76993, 93.33961, 93.90929, 94.47921, 95.04914, 95.61907, 96.189, 96.75868, 97.32836, 97.89804, 98.46771, 99.03739, 99.60707, 100.17675, 100.74643, 101.31611, 101.88579, 102.45546, 103.02514, 103.59457, 104.164, 104.73343, 105.30286, 105.87179, 106.44071, 107.00964, 107.57857, 108.148, 108.71743, 109.28686, 109.85629, 110.42621, 110.99614, 111.56607, 112.136, 112.70418, 113.27236, 113.84054, 114.40871, 114.97739, 115.54607, 116.11475, 116.68343, 117.25211, 117.82079, 118.38946, 118.95814, 119.52657, 120.095, 120.66343, 121.23186, 121.79879, 122.36571, 122.93264, 123.49957, 124.066, 124.63243, 125.19886, 125.76529, 126.33346, 126.90164, 127.46982, 128.038, 128.60718, 129.17636, 129.74554, 130.31471, 130.88314, 131.45157, 132.02, 132.58843, 133.15636, 133.72429, 134.29221, 134.86014, 135.42932, 135.9985, 136.56768, 137.13686, 137.69954, 138.26221, 138.82489, 139.38757, 139.9525, 140.51743, 141.08236, 141.64729, 142.20996, 142.77264, 143.33532, 143.898, 144.46393, 145.02986, 145.59579, 146.16171, 146.72989, 147.29807, 147.86625, 148.43443, 148.99711, 149.55979, 150.12246, 150.68514, 151.24782, 151.8105, 152.37318, 152.93586, 153.49854, 154.06121, 154.62389, 155.18657, 155.75225, 156.31793, 156.88361, 157.44929, 158.02346, 158.59764, 159.17182, 159.746, 160.31818, 160.89036, 161.46254, 162.03471, 162.60589, 163.17707, 163.74825, 164.31943, 164.88211, 165.44479, 166.00746, 166.57014, 167.13332, 167.6965, 168.25968, 168.82286, 169.39354, 169.96421, 170.53489, 171.10557, 171.675, 172.24443, 172.81386, 173.38329, 173.95096, 174.51864, 175.08632, 175.654, 176.22468, 176.79536, 177.36604, 177.93671, 178.51139, 179.08607, 179.66075, 180.23543, 180.80536, 181.37529, 181.94521, 182.51514, 183.07782, 183.6405, 184.20318, 184.76586, 185.33729, 185.90871, 186.48014];let beats=beats1;// ===== NEO-CHROME ARCADE UI (AI-Generated Sprites + Precision HUD) =====
 const WH='#ffffff',DK='#090d16',JL=560,CY='#4db8ff'
@@ -450,6 +530,7 @@ function neonNote(x,y,w,h,r,c,label,fs,isSpace,laneIdx=-1){
   let sp=isSpace?UI_NOTE_SPACE:(laneIdx>=0&&laneIdx<4?UI_NOTES[laneIdx]:null);
   if(sp&&sp.complete&&sp.naturalWidth){
     X.shadowColor=hexa(c,isSpace?.55:.72);X.shadowBlur=12;
+    if(glow>.05){X.save();X.globalAlpha*=glow;X.shadowColor='#ffd23f';X.shadowBlur=20;rr(x-3,y+h/2-14,w+6,28,9,null,'#ffd23f',3);X.restore()}
     // DFJKの画像は余白が左と下に偏っているので、絵の部分（中心 134.5,21.5）だけを切り出してレーンと判定位置の中央に置く
     if(isSpace)X.drawImage(sp,x-3,y-2,w+6,h+4);else X.drawImage(sp,32,0,205,43,x-2,y+h/2-14,w+4,28);
     X.shadowBlur=0;
@@ -496,19 +577,20 @@ function brackets(x,y,w,h,len,c,lw=2){
   X.stroke();X.restore();
 }
 
-// 向き 0← 1↓ 2↑ 3→ 。r は半径
-function arrow(x,y,r,dir,fill,edge,w=3){
-  X.save();X.translate(x,y);X.rotate([pi,pi/2,-pi/2,0][dir]);
-  X.beginPath();
-  for(let [a,b] of [[1,0],[.04,-.94],[.04,-.36],[-.92,-.36],[-.92,.36],[.04,.36],[.04,.94]])X.lineTo(a*r,b*r);
-  X.closePath();X.lineJoin='round';
-  if(edge){X.strokeStyle=edge;X.lineWidth=w;X.stroke()}
-  let g=X.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,fill);g.addColorStop(1,fill);
-  X.fillStyle=g;X.fill();
+// TRACE の玉：押すキーの色と文字（0D 1F 2J 3K）。r は半径
+function token(x,y,r,j,edge,w=3){
+  X.save();
+  let q=keyColors[j],g=X.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.38,q);g.addColorStop(1,q);
+  arc(x,y,r,g,edge,w);X.shadowBlur=0;
+  let h=r*1.45,s='DFJK'[j];
+  X.strokeStyle='#050810e0';X.lineWidth=Math.max(3,r*.16);X.lineJoin='round';X.font=h+'px ShiftFace';X.textAlign='center';X.textBaseline='middle';
+  X.strokeText(s,x,y+1);words(x,y+1,s,h,WH);
   X.restore();
 }
+const comma=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',')
 function shade(on){X.shadowColor=on?'#000000e0':'transparent';X.shadowBlur=on?16:0}
-let gauge=0
+let gauge=0,glow=0,pulse=0
 function render(t,auto){
  const S=SONGS[song]
  X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;shade(0);X.clearRect(0,0,1280,720);X.lineCap='round';X.imageSmoothingQuality='high'
@@ -532,9 +614,36 @@ function render(t,auto){
    z=X.createLinearGradient(0,590,0,720);z.addColorStop(0,'#0000');z.addColorStop(1,'#050810b0');box(0,590,1280,130,z);
  }
 
+ // ===== フィーバーの背景と節目の大文字（レーンより奥に描くので、ノーツは隠れない） =====
+ let lv=tier(),mash=special.some(e=>e.m==5&&t>e.t-.18&&t<e.t+e.d+.1),power=calm?.4:1
+ glow+=((feverOn?1:0)-glow)*Math.min(1,dt*6);pulse=beatPulse;scoreBump*=Math.exp(-dt*12)
+ if(glow>.01){
+  X.save();X.globalCompositeOperation='lighter'
+  X.globalAlpha=glow*(.26+.1*beatPulse)*power
+  let cg=X.createConicGradient(calm?0:t*.5,640,360);for(let i=0;i<=12;i++)cg.addColorStop(i/12,'hsl('+(i*30)%360+' 95% 58% / '+(i%2?0:1)+')')
+  box(0,0,1280,720,cg)
+  X.globalAlpha=glow*power*(.55+.3*beatPulse)
+  for(let q of [0,1]){let w=130,eg=X.createLinearGradient(q?1280:0,0,q?1280-w:w,0),h=(t*70+q*150)%360;eg.addColorStop(0,'hsl('+h+' 95% 55%)');eg.addColorStop(1,'hsl('+h+' 95% 55% / 0)');box(q?1280-w:0,0,w,720,eg)}
+  X.restore()
+  if(feverOn&&!calm&&Math.random()<dt*26)sparks.length<150&&sparks.push({x:Math.random()<.5?Math.random()*200:1080+Math.random()*200,y:725,vx:0,vy:-520-260*Math.random(),c:'#ffd23f',r:1.5+2.5*Math.random(),l:0,max:1})
+ }
+ if(splash){
+  let el=(now-splash.at)/1000,life=splash.fever?1.3:.95
+  if(el<life){
+   let a=Math.min(1,el/.06)*(1-smooth((el-life+.35)/.35)),z=1+.5*Math.exp(-el*13)*power,col=splash.fever?'#ffd23f':TIER_COLOR[lv]
+   const big=(s,x,y,h,max)=>{X.save();X.font=h+'px ShiftFace';let w=X.measureText(s).width||1,f=Math.min(1,max/w);X.translate(x,y);X.scale(z*f,z*f);X.shadowColor=col;X.shadowBlur=30;words(0,0,s,h,col);X.restore()}
+   X.save();X.globalAlpha=a
+   if(m=='T'&&!mash)big(splash.a+' '+splash.b,640,350,330,1180)
+   else if((m=='D'||m=='B')&&!mash)big(splash.a+' '+splash.b,640,m=='B'?585:565,150,560)
+   else{let w=m=='A'||mash?350:m=='M'?200:255;if(splash.fever){big(splash.a,w/2+6,515,150,w-24);big(splash.b,1274-w/2,515,150,w-24)}else{big(splash.a,1274-w/2,480,150,w-24);big(splash.b,1274-w/2,566,64,w-24)}}
+   X.restore()
+  }else splash=null
+ }
+
  // Prismatic AI-sprite hit burst + shockwave ring
  const ripple=(x,y,g,c,r0,r1)=>{
    if(g<=0)return;
+   {let z=1+.04*lv+.12*glow;r0*=z;r1*=z}
    let u=1-g*g;
    if(UI_BURST.complete&&UI_BURST.naturalWidth){
      X.save();
@@ -554,6 +663,10 @@ function render(t,auto){
  // ===== MODE: KEYS / KEYS + SPACE =====
  if(m=='K'||m=='M'){X.save();X.globalAlpha=show
   let keyX=j=>640+(j-1.5)*119+(m=='M'?(j<2?-56:56):0),l=keyX(0)-64,r=keyX(3)+64,W=r-l
+  const edgeGlow=()=>{if(lv<2&&glow<.05)return
+   X.save();X.globalCompositeOperation='lighter';X.globalAlpha=show*power*Math.min(1,(.18+.09*lv+.3*glow)*(.55+.45*beatPulse))
+   for(let q of [0,1]){let x=q?edge[edge.length-1]:edge[0],w=26+6*lv,g=X.createLinearGradient(x,0,q?x+w:x-w,0),c=glow>.5?'#ffd23f':TIER_COLOR[lv];g.addColorStop(0,c);g.addColorStop(1,hexa(c,0));box(q?x:x-w,0,w,680,g)}
+   X.restore()}
   let cols=[0,1,2,3].map(j=>({x:keyX(j),c:keyColors[j],s:'DFJK'[j],key:LANES[j],on:e=>e.m==0&&e.j==j}));
   if(m=='M')cols.push({x:640,c:WH,s:'SPACE',key:'space',on:e=>e.m==1})
   // レーンの境目（両端を含む）
@@ -569,6 +682,7 @@ function render(t,auto){
     for(let i=1;i<edge.length-1;i++)for(let [a,b] of [[84,690],[765,846]])box(edge[i]-.75,a*ky-18,1.5,(b-a)*ky,'#35c6d0a8');
     for(let i=0;i<edge.length-1;i++)part(103+83*(m=='M'?[0,1,2,1,2]:[0,1,2,3])[i],690,83,75,edge[i],edge[i+1]-edge[i]+.5);
     part(0,0,103,880,x0-rail,rail+.5);part(435,0,102,880,x1-.5,rail);
+    edgeGlow();
   }else{
     let railG=X.createLinearGradient(0,0,0,652);railG.addColorStop(0,'#4db8ff88');railG.addColorStop(.55,'#ffffffcc');railG.addColorStop(1,'#ff5d52aa')
     box(l,0,3,652,railG);box(r-3,0,3,652,railG)
@@ -641,6 +755,7 @@ function render(t,auto){
    if(e.m==4){
     let q=e.j==1?rose:mint;
     X.save();X.shadowColor=hexa(q,.75);X.shadowBlur=14;
+    if(glow>.05){X.save();X.globalAlpha*=glow;arc(x,y,46,null,'#ffd23f',4);X.restore()}
     let osp=e.j==1?UI_ORB_F:UI_ORB_J;
     if(osp.complete&&osp.naturalWidth){
       X.drawImage(osp,x-48,y-48,96,96);
@@ -702,7 +817,7 @@ function render(t,auto){
     let d=(bs[i].t-t)*speed,a=top-2*pi/1.6*d,nx=cx+Math.cos(a)*R,ny=cy+Math.sin(a)*R;
     X.save();X.globalAlpha*=smooth((.8-d)/.07);
     X.shadowColor=i?CY:rose;X.shadowBlur=i?10:16;
-    arc(nx,ny,i?14:20,i?'#e6f5ff':rose,WH,i?1.5:2.8);
+    arc(nx,ny,i?14:20,i?'#e6f5ff':rose,glow>.5?'#ffd23f':WH,i?1.5:2.8);
     if(!i)arc(nx,ny,8,'#ffffffcc');
     X.restore();
   }
@@ -721,7 +836,7 @@ function render(t,auto){
   }
   // Cyber-reticle targets
   for(let i=todo.length-1;i>=0;i--){
-   let e=todo[i],x=e.tx,y=e.ty,u=Math.max(0,e.t-t)*speed/.9,c=dirColors[e.j],r=i?42:52;
+   let e=todo[i],x=e.tx,y=e.ty,u=Math.max(0,e.t-t)*speed/.9,c=keyColors[e.j],r=i?42:52;
    X.save();X.globalAlpha*=fade[i]*smooth((1-u)*7);
    arc(x,y,r,'#090e18e8','#ffffff44',i?2.5:4);
    // 2K Pro Cyber Lock-On Reticle
@@ -732,12 +847,12 @@ function render(t,auto){
    X.shadowColor=c;X.shadowBlur=i?8:16;
    arc(x,y,r,null,c,i?4.5:7.5,-pi/2,-pi/2+2*pi*(1-u));
    X.shadowBlur=0;
-   arrow(x,y,i?21:29,e.j,i?hexa(c,.9):c,'#080c14',2);
+   {let h=i?36:50;X.strokeStyle='#050810';X.lineWidth=5;X.lineJoin='round';X.font=h+'px ShiftFace';X.textAlign='center';X.textBaseline='middle';X.strokeText('DFJK'[e.j],x,y+1);words(x,y+1,'DFJK'[e.j],h,c)}
    X.restore();
   }
-  // Flying comet arrows
+  // Flying comet tokens
   for(let i=todo.length-1;i>=0;i--){
-   let e=todo[i],u=Math.max(0,e.t-t)*speed/.9,c=dirColors[e.j];
+   let e=todo[i],u=Math.max(0,e.t-t)*speed/.9,c=keyColors[e.j];
    X.save();X.globalAlpha*=(i?.82:1)*fade[i]*smooth((1-u)*7);
    let[x,y]=flight(e,u);
    if(!i){
@@ -747,10 +862,10 @@ function render(t,auto){
     X.lineCap='butt';X.lineJoin='round';X.strokeStyle=z;X.lineWidth=12;X.stroke();
    }
    X.shadowColor=c;X.shadowBlur=i?8:18;
-   arrow(x,y,i?26:37,e.j,c,WH,i?3:5.5);
+   token(x,y,i?23:32,e.j,glow>.5?'#ffd23f':WH,i?2.5:4.5);
    X.restore();
   }
-  for(let e of ev)ripple(e.tx,e.ty,after(e),dirColors[e.j],42,90)
+  for(let e of ev)ripple(e.tx,e.ty,after(e),keyColors[e.j],42,90)
   X.restore()}
 
  // ===== MODE: 連打 / MASH (AI-Generated Molten Reactor Ring) =====
@@ -807,26 +922,40 @@ function render(t,auto){
    words(44+tw/2,80,tag,15,level?'#ffb4ad':'#9ed8ff');
  }
 
+ moveSparks(dt)
  // Top-right Score Panel
  shade(1)
  words(1236,24,'SCORE',14,'#8ad4ffcc','right')
- words(1236,56,String(points).replace(/\B(?=(\d{3})+$)/g,','),46,WH,'right')
+ words(1236,56,comma(points),46+(calm?0:7*scoreBump),feverOn?'#ffe58a':WH,'right')
  shade(0)
+ // 得点が下から飛んできてスコアに吸い込まれる
+ pops=pops.filter(q=>now-q.at<420)
+ if(!calm)for(let q of pops){let u=(now-q.at)/420;X.save();X.globalAlpha=1-u*u;words(1236-q.x*(1-u),190-105*u*u,q.s,30-8*u,q.c,'right');X.restore()}
  {let sg=X.createLinearGradient(1080,82,1236,82);sg.addColorStop(0,'#4db8ff00');sg.addColorStop(1,'#4db8ffbb');box(1080,82,156,2,sg)}
 
  // Left CHAIN combo counter
  shade(1)
  if(!zone&&chain>1){
-   let multVal=mult(),mc=multVal>=4?'#ffd23f':multVal>=2?'#4db8ff':'#ffffff';
-   X.save();X.shadowColor=hexa(mc,.55);X.shadowBlur=18;
-   words(44,cy,chain+'',106+10*bump,WH,'left');
+   let multVal=mult(),mc=TIER_COLOR[lv],size=TIER_SIZE[lv]+(10+3*lv)*bump*power;
+   X.font=size+'px ShiftFace';{let w=X.measureText(chain+'').width,room=m=='M'?165:m=='K'?215:260;if(w>room)size*=room/w}
+   X.save();X.shadowColor=hexa(mc,.55+.06*lv);X.shadowBlur=18+4*lv;
+   let nc=WH;if(lv>=6){nc=X.createLinearGradient(0,-60,150,60);for(let i=0;i<=4;i++)nc.addColorStop(i/4,'hsl('+((calm?0:t*90)+i*70)%360+' 95% 72%)')}else if(lv>=2)nc=mc;
+   words(44,cy,chain+'',size,nc,'left');
    X.restore();
    words(46,cy+68,'CHAIN',22,'#d0e4f8','left');
    if(multVal>1){
-     shade(0);rr(118,cy+56,52,24,6,hexa(mc,.22),hexa(mc,.9),1.3);
+     shade(0);rr(118,cy+56,52,24,6,'#090e18d8',hexa(mc,.9),1.3);
      words(144,cy+68,'×'+multVal,18,mc);shade(1);
    }
  }
+
+ // フィーバーゲージ
+ {let x=44,y=600,w=150,f=feverOn?Math.max(0,Math.min(1,(feverEnd-t)/FEVER_SEC)):fever
+  words(x,y-14,feverOn?'FEVER ×2':'FEVER',feverOn?26:18,feverOn?'#ffd23f':'#d0e4f8','left')
+  shade(0);rr(x,y,w,10,5,'#090e18c0','#ffffff50',1)
+  if(f>.02){let g=X.createLinearGradient(x,0,x+w,0);if(feverOn)for(let i=0;i<=4;i++)g.addColorStop(i/4,'hsl('+((calm?0:t*120)+i*72)%360+' 95% 62%)');else{g.addColorStop(0,'#ff9a3d');g.addColorStop(1,'#ffd23f')}
+   rr(x+1,y+1,(w-2)*f,8,4,g)}
+  shade(1)}
 
  // Right Judgement Callout (with punchy scale-in)
  if(!zone&&when>=0&&t-when<.32&&last){
@@ -859,7 +988,7 @@ function render(t,auto){
      let hx=1214;
      for(let e of head(next[0]).reverse()){
        if(e.m==1){rr(hx-76,608,76,34,7,'#ffffffe8','#090d16',1.2);words(hx-38,626,'SPACE',20,DK);hx-=86}
-       else if(isTrace(e)){arrow(hx-14,625,18,e.j,dirColors[e.j],WH,3);hx-=48}
+       else if(isTrace(e)){token(hx-16,625,17,e.j,WH,2.5);hx-=48}
        else{let kk=e.m==4?(e.j==1?1:2):e.j;neonNote(hx-36,606,38,38,8,keyColors[kk],'DFJK'[kk],24,false,kk);hx-=46}
      }
    }
@@ -894,9 +1023,10 @@ function render(t,auto){
  }
 }
 function advance(t){
+if(feverOn&&t>feverEnd){feverOn=false;fever=0}
 for(let e of chart){if(e.t>t+.0001)break;if(e.done||e.m==5)continue
 if(autoplay){pressed[keyOf(e)]=performance.now();hit(e,e.t)}
-else if(e.t<t-.13){e.done=true;chain=0;when=t;last='MISS';gauge=Math.max(0,gauge-.02)}}
+else if(e.t<t-.13){e.done=true;chain=0;loseFever();when=t;last='MISS';gauge=Math.max(0,gauge-.02)}}
 for(let e of special){if(e.t>t)break
  if(e.m==5){if(e.done)continue
   if(autoplay)while(e.n*.1014<=Math.min(t-e.t,e.d-.02))mash(e,t)
@@ -906,13 +1036,14 @@ for(let e of special){if(e.t>t)break
 }
 let frozen=0
 function draw(){
- requestAnimationFrame(draw);if(!run)return
+ requestAnimationFrame(draw);if(result&&!run&&!busy){drawResult();return}if(!run)return
  if(!paused)frozen=clock()
  let t=frozen-offset
  if(!paused){
  if(frozen>0&&Math.abs(v.currentTime-frozen)>.105&&!v.seeking&&frozen<duration-.1)v.currentTime=frozen
  advance(t)}
  render(t,autoplay)
+ v.style.transform=calm?'':'scale('+(1+(.012+.02*glow)*pulse).toFixed(4)+')'
  if(t<0&&!paused){let n=Math.ceil(-t/.4),fr=((-t/.4)%1+1)%1;X.save();gdisc(640,350,86,.6,.45);X.shadowColor='#4db8ff';X.shadowBlur=18;arc(640,350,74,null,'#4db8ff',5,-pi/2,-pi/2+2*pi*fr);words(640,354,String(n),84,WH);X.restore()}
 }
 draw()</script><script>
@@ -920,7 +1051,7 @@ draw()</script><script>
 const original=[levels,parts,v.src],second=[[[[0.2815, 0, 0], [0.8565, 1, 0], [1.429, 3, 0], [2.0015, 2, 0], [2.574, 1, 0], [3.7165, 2, 0], [4.2965, 3, 0], [4.8565, 1, 0], [5.999, 0, 0], [7.1465, 1, 0], [7.7215, 3, 0], [8.2915, 2, 0], [9.4265, 2, 4], [9.994, 2, 4], [10.284, 2, 4], [10.569, 2, 4], [11.144, 2, 4], [11.4265, 2, 4], [11.7165, 2, 4], [12.284, 2, 4], [12.859, 2, 4], [13.4115, 2, 4], [13.714, 2, 4], [14.004, 2, 4], [14.569, 2, 4], [15.1415, 2, 4], [15.4315, 1, 4], [15.714, 2, 4], [16.0015, 2, 4], [16.2865, 2, 4], [16.8565, 2, 4], [17.4465, 1, 4], [18.574, 0, 1], [19.1265, 0, 1], [19.714, 0, 1], [20.284, 0, 1], [20.8565, 0, 1], [21.429, 0, 1], [21.999, 0, 1], [22.569, 0, 1], [23.144, 0, 1], [23.714, 0, 1], [24.284, 0, 1], [24.8565, 0, 1], [25.4315, 0, 1], [25.999, 0, 1], [26.5715, 0, 1], [27.714, 0, 0], [28.284, 1, 0], [28.569, 3, 0], [28.8565, 2, 0], [29.4265, 1, 0], [30.0015, 2, 0], [30.5565, 3, 0], [31.139, 1, 0], [31.4265, 0, 0], [31.7115, 1, 0], [32.284, 3, 0], [32.859, 2, 0], [33.429, 1, 0], [33.999, 2, 0], [34.2865, 3, 0], [34.569, 1, 0], [35.1415, 0, 0], [35.7115, 1, 0], [36.854, 0, 0], [37.4215, 1, 0], [37.9815, 2, 0], [38.569, 3, 0], [39.1365, 2, 0], [39.699, 1, 0], [40.289, 0, 0], [40.8565, 1, 0], [41.4315, 3, 0], [42.0015, 2, 0], [42.5515, 1, 0], [43.129, 0, 0], [43.709, 0, 0], [44.2815, 1, 0], [44.854, 2, 0], [45.994, 2, 4], [46.5665, 2, 4], [47.139, 2, 4], [47.7065, 2, 4], [48.2965, 1, 4], [48.8515, 2, 4], [49.419, 2, 4], [49.9865, 2, 4], [50.559, 2, 4], [51.129, 2, 4], [51.4115, 2, 4], [51.704, 1, 4], [52.309, 1, 4], [52.8415, 2, 4], [53.4515, 1, 4], [53.984, 2, 4], [55.1215, 0, 0], [55.6965, 1, 0], [56.2665, 2, 0], [56.839, 3, 0], [57.409, 2, 0], [57.9815, 1, 0], [58.549, 0, 0], [59.119, 1, 0], [59.689, 3, 0], [60.259, 2, 0], [60.8315, 1, 0], [61.4015, 0, 0], [61.9715, 0, 0], [63.079, 1, 0], [64.2565, 1, 0], [64.829, 2, 0], [65.1115, 0, 0], [65.399, 3, 0], [65.6865, 2, 0], [65.969, 1, 0], [66.539, 0, 0], [67.109, 2, 0], [67.4015, 1, 0], [67.6815, 2, 0], [67.969, 0, 0], [68.2565, 3, 0], [68.8215, 2, 0], [69.394, 1, 0], [69.684, 0, 0], [69.964, 2, 0], [70.529, 1, 0], [71.099, 2, 0], [71.674, 0, 0], [73.384, 0, 1], [73.954, 0, 1], [74.524, 0, 1], [75.094, 0, 1], [75.669, 0, 1], [76.2365, 0, 1], [76.8115, 0, 1], [77.3765, 0, 1], [77.949, 0, 1], [78.519, 0, 1], [79.089, 0, 1], [79.659, 0, 1], [80.229, 0, 1], [80.799, 0, 1], [81.3715, 0, 1], [82.514, 2, 4], [83.0815, 2, 4], [83.654, 2, 4], [84.2215, 2, 4], [84.5115, 2, 4], [84.794, 2, 4], [85.364, 2, 4], [85.9365, 2, 4], [86.2265, 1, 4], [86.504, 2, 4], [87.074, 2, 4], [87.644, 2, 4], [88.2165, 2, 4], [88.499, 1, 4], [88.7865, 2, 4], [89.359, 2, 4], [89.924, 2, 4], [90.5015, 2, 4], [91.639, 1, 0], [92.209, 2, 0], [92.4915, 0, 0], [92.7765, 3, 0], [93.0665, 2, 0], [93.349, 1, 0], [93.9165, 0, 0], [94.4865, 2, 0], [94.7715, 1, 0], [95.059, 2, 0], [95.339, 0, 0], [95.6265, 3, 0], [95.9115, 2, 0], [96.1965, 1, 0], [96.764, 0, 0], [97.3365, 2, 0], [97.904, 1, 0], [98.189, 2, 0], [98.5065, 0, 0], [99.0465, 3, 0], [99.329, 2, 0], [99.614, 1, 0], [100.7815, 3, 0], [101.3215, 2, 0], [101.8915, 1, 0], [102.4615, 0, 0], [103.039, 1, 0], [103.599, 2, 0], [104.2015, 3, 0], [104.739, 2, 0], [105.314, 0, 0], [105.879, 1, 0], [106.464, 2, 0], [107.014, 3, 0], [107.584, 3, 0], [108.1565, 2, 0], [108.7365, 1, 0], [109.8565, 1, 4], [110.429, 2, 4], [110.9965, 2, 4], [111.594, 1, 4], [112.1565, 1, 4], [112.704, 2, 4], [113.274, 2, 4], [113.8865, 1, 4], [114.414, 2, 4], [114.9765, 2, 4], [115.5515, 1, 4], [116.149, 1, 4], [116.6865, 2, 4], [117.2815, 1, 4], [117.5415, 2, 4], [117.8515, 1, 4], [118.9665, 3, 0], [119.534, 2, 0], [120.1015, 1, 0], [120.6665, 0, 0], [121.2365, 1, 0], [121.8315, 2, 0], [122.3965, 3, 0], [122.9415, 2, 0], [123.509, 0, 0], [124.079, 1, 0], [124.644, 2, 0], [125.2165, 3, 0], [125.7965, 3, 0], [126.889, 2, 0], [128.054, 2, 4], [128.6215, 2, 4], [128.904, 2, 4], [129.189, 2, 4], [129.474, 2, 4], [129.7565, 2, 4], [130.0415, 2, 4], [130.3215, 2, 4], [130.8915, 2, 4], [131.174, 2, 4], [131.4615, 2, 4], [131.7415, 2, 4], [132.0265, 2, 4], [132.594, 2, 4], [133.1615, 2, 4], [133.449, 2, 4], [133.734, 2, 4], [134.014, 2, 4], [134.294, 2, 4], [134.584, 2, 4], [134.864, 2, 4], [135.434, 2, 4], [136.0015, 2, 4], [137.134, 0, 1], [137.699, 0, 1], [138.2315, 0, 1], [138.829, 0, 1], [139.3915, 0, 1], [139.954, 0, 1], [140.499, 0, 1], [141.0865, 0, 1], [141.6515, 0, 1], [142.214, 0, 1], [142.7815, 0, 1], [143.339, 0, 1], [143.9065, 0, 1], [144.469, 0, 1], [145.009, 0, 1], [146.164, 1, 0], [146.7265, 2, 0], [147.0065, 0, 0], [147.3115, 3, 0], [147.569, 2, 0], [147.8465, 1, 0], [148.409, 0, 0], [148.969, 2, 0], [149.249, 1, 0], [149.529, 2, 0], [149.8115, 0, 0], [150.089, 3, 0], [150.729, 2, 0], [151.2915, 1, 0], [151.8515, 0, 0], [153.544, 2, 0], [154.0315, 1, 0], [155.1565, 0, 1], [157.454, 0, 1], [159.209, 0, 1], [159.764, 0, 1], [160.324, 0, 1], [160.8915, 0, 1], [161.4465, 0, 1], [162.009, 0, 1], [162.579, 0, 1], [164.3465, 0, 0], [164.909, 1, 0], [165.4715, 2, 0], [166.029, 3, 0], [166.609, 2, 0], [167.1715, 1, 0], [167.7165, 0, 0], [168.829, 1, 0], [169.3865, 3, 0], [169.999, 2, 0], [173.399, 3, 0], [175.1365, 2, 0], [175.6965, 1, 0], [176.2515, 0, 0], [176.804, 1, 0], [177.369, 2, 0], [177.929, 3, 0], [178.4915, 2, 0], [180.274, 0, 0], [180.8315, 1, 0], [181.3915, 2, 0], [181.954, 3, 0], [182.5115, 3, 0], [182.964, 2, 0], [183.909, 1, 0], [184.194, 0, 0]], [[0.2815, 0, 0], [0.5765, 1, 0], [0.8565, 3, 0], [1.144, 2, 0], [1.429, 1, 0], [2.0015, 2, 0], [2.284, 3, 0], [2.574, 1, 0], [3.4265, 0, 0], [3.7165, 1, 0], [3.999, 3, 0], [4.2965, 2, 0], [4.569, 1, 0], [4.8565, 2, 0], [5.714, 3, 0], [5.999, 1, 0], [6.2865, 0, 0], [6.8615, 1, 0], [7.1465, 3, 0], [7.7215, 2, 0], [8.2915, 1, 0], [9.4265, 2, 4], [9.994, 2, 4], [10.284, 2, 4], [10.569, 2, 4], [10.8665, 1, 4], [11.034, 2, 4], [11.4265, 2, 4], [11.7165, 2, 4], [11.999, 2, 4], [12.284, 2, 4], [12.5665, 1, 4], [12.859, 2, 4], [13.0315, 1, 4], [13.1565, 2, 4], [13.4115, 2, 4], [13.604, 1, 4], [13.894, 2, 4], [14.569, 2, 4], [14.8615, 2, 4], [15.1415, 2, 4], [15.4315, 1, 4], [15.604, 2, 4], [16.0015, 2, 4], [16.2865, 2, 4], [16.574, 2, 4], [16.8565, 2, 4], [17.4465, 1, 4], [18.574, 0, 1], [18.8615, 0, 1], [19.1265, 0, 1], [19.409, 0, 1], [19.714, 0, 1], [19.9915, 0, 1], [20.284, 0, 1], [20.8565, 0, 1], [21.164, 0, 1], [21.429, 0, 1], [21.734, 0, 1], [21.999, 0, 1], [22.569, 0, 1], [22.8565, 0, 1], [23.144, 0, 1], [23.4315, 0, 1], [23.714, 0, 1], [24.284, 0, 1], [24.8565, 0, 1], [25.4315, 0, 1], [25.999, 0, 1], [26.5715, 0, 1], [27.714, 0, 0], [27.9815, 1, 0], [28.284, 3, 0], [28.569, 2, 0], [28.8565, 1, 0], [29.144, 2, 0], [29.4265, 3, 0], [30.0015, 1, 0], [30.2865, 0, 0], [30.5565, 1, 0], [30.859, 3, 0], [31.139, 2, 0], [31.4265, 1, 0], [31.5965, 2, 0], [32.284, 3, 0], [32.859, 1, 0], [33.1415, 0, 0], [33.429, 1, 0], [33.7115, 3, 0], [33.8915, 2, 0], [34.2865, 1, 0], [34.569, 2, 0], [34.8565, 3, 0], [35.1415, 1, 0], [35.424, 0, 0], [35.7115, 1, 0], [36.854, 0, 0], [37.1765, 1, 0], [37.4215, 2, 0], [37.714, 3, 0], [37.9815, 2, 0], [38.289, 1, 0], [38.569, 0, 0], [38.854, 1, 0], [39.1365, 3, 0], [39.424, 2, 0], [39.699, 1, 0], [39.9965, 0, 0], [40.289, 0, 0], [40.569, 1, 0], [40.8565, 2, 0], [41.139, 3, 0], [41.4315, 2, 0], [41.6915, 1, 0], [42.0015, 0, 0], [42.284, 1, 0], [42.5515, 3, 0], [42.8515, 2, 0], [43.129, 1, 0], [43.424, 0, 0], [43.709, 0, 0], [44.029, 1, 0], [44.2815, 2, 0], [44.5665, 3, 0], [44.854, 2, 0], [45.994, 0, 1], [45.994, 2, 4], [46.2865, 1, 4], [46.5665, 2, 4], [46.8515, 2, 4], [47.139, 0, 1], [47.7065, 2, 4], [47.9965, 2, 4], [48.2965, 0, 1], [48.2965, 1, 4], [48.5815, 1, 4], [48.8515, 2, 4], [49.419, 0, 1], [49.9865, 2, 4], [50.274, 2, 4], [50.559, 0, 1], [50.559, 2, 4], [51.129, 2, 4], [51.4115, 2, 4], [51.704, 0, 1], [52.309, 1, 4], [52.8415, 0, 1], [52.8415, 2, 4], [53.1265, 2, 4], [53.4515, 1, 4], [53.7015, 2, 4], [53.984, 0, 1], [55.1215, 0, 0], [55.6965, 1, 0], [55.9815, 2, 0], [56.2665, 3, 0], [56.559, 2, 0], [56.839, 1, 0], [57.1415, 0, 0], [57.409, 1, 0], [57.9815, 3, 0], [58.264, 2, 0], [58.549, 1, 0], [58.839, 0, 0], [59.119, 0, 0], [59.689, 1, 0], [59.9815, 2, 0], [60.259, 3, 0], [60.544, 2, 0], [60.8315, 1, 0], [61.1365, 0, 0], [61.4015, 1, 0], [61.6565, 3, 0], [61.9715, 2, 0], [63.079, 1, 0], [64.2565, 0, 1], [64.2565, 1, 0], [64.829, 2, 0], [65.1115, 0, 0], [65.399, 0, 1], [65.6865, 3, 0], [65.969, 2, 0], [66.539, 0, 1], [66.539, 1, 0], [67.109, 0, 0], [67.4015, 2, 0], [67.6815, 0, 1], [67.969, 1, 0], [68.2565, 2, 0], [68.519, 0, 0], [68.8215, 0, 1], [68.8215, 3, 0], [69.394, 2, 0], [69.684, 1, 0], [69.964, 0, 1], [70.1415, 0, 0], [70.529, 2, 0], [70.819, 1, 0], [71.099, 0, 1], [71.099, 2, 0], [71.4215, 0, 0], [71.674, 3, 0], [71.9715, 2, 0], [73.384, 0, 1], [73.6715, 0, 1], [73.954, 0, 1], [74.2465, 0, 1], [74.524, 0, 1], [74.814, 0, 1], [75.094, 0, 1], [75.3815, 0, 1], [75.669, 0, 1], [75.9565, 0, 1], [76.2365, 0, 1], [76.524, 0, 1], [76.8115, 0, 1], [77.104, 0, 1], [77.3765, 0, 1], [77.6765, 0, 1], [77.949, 0, 1], [78.2365, 0, 1], [78.519, 0, 1], [78.804, 0, 1], [79.089, 0, 1], [79.374, 0, 1], [79.659, 0, 1], [79.964, 0, 1], [80.229, 0, 1], [80.5165, 0, 1], [80.799, 0, 1], [81.084, 0, 1], [81.3715, 0, 1], [82.514, 2, 4], [82.804, 2, 4], [83.0815, 2, 4], [83.3765, 1, 4], [83.654, 2, 4], [83.8315, 1, 4], [84.2215, 2, 4], [84.5115, 2, 4], [84.794, 2, 4], [85.0815, 2, 4], [85.364, 2, 4], [85.6565, 2, 4], [85.9365, 2, 4], [86.2265, 1, 4], [86.504, 2, 4], [86.799, 1, 4], [87.074, 2, 4], [87.3765, 1, 4], [87.644, 2, 4], [88.2165, 2, 4], [88.499, 1, 4], [88.6815, 2, 4], [89.0965, 1, 4], [89.359, 2, 4], [89.639, 2, 4], [89.924, 2, 4], [90.2165, 2, 4], [90.5015, 2, 4], [91.639, 1, 0], [91.919, 2, 0], [92.209, 0, 0], [92.4915, 3, 0], [92.7765, 2, 0], [93.0665, 1, 0], [93.2415, 0, 0], [93.634, 2, 0], [93.814, 1, 0], [94.214, 2, 0], [94.4865, 0, 0], [94.7715, 3, 0], [95.059, 2, 0], [95.339, 1, 0], [95.519, 0, 0], [95.804, 2, 0], [96.089, 1, 0], [96.764, 2, 0], [97.0515, 0, 0], [97.3365, 3, 0], [97.614, 2, 0], [97.799, 1, 0], [98.189, 0, 0], [98.364, 2, 0], [98.5065, 1, 0], [98.7615, 2, 0], [99.0465, 0, 0], [99.329, 3, 0], [99.614, 2, 0], [100.7815, 3, 0], [101.039, 2, 0], [101.3215, 1, 0], [101.6065, 0, 0], [101.8915, 1, 0], [102.1765, 2, 0], [102.4615, 3, 0], [102.749, 2, 0], [103.039, 0, 0], [103.319, 1, 0], [103.599, 2, 0], [103.8815, 3, 0], [104.2015, 3, 0], [104.739, 2, 0], [105.024, 1, 0], [105.314, 0, 0], [105.5865, 1, 0], [105.879, 2, 0], [106.464, 3, 0], [106.729, 2, 0], [107.014, 0, 0], [107.584, 1, 0], [107.8665, 2, 0], [108.1565, 3, 0], [108.4365, 3, 0], [108.7365, 2, 0], [109.8565, 0, 1], [109.8565, 1, 4], [110.429, 2, 4], [110.714, 2, 4], [110.9965, 0, 1], [111.3065, 1, 4], [111.594, 1, 4], [112.1565, 0, 1], [112.1565, 1, 4], [112.704, 2, 4], [113.0065, 1, 4], [113.274, 0, 1], [113.5765, 1, 4], [113.8865, 1, 4], [114.414, 0, 1], [114.414, 2, 4], [114.9765, 2, 4], [115.2665, 2, 4], [115.5515, 0, 1], [115.8415, 1, 4], [116.149, 1, 4], [116.4115, 1, 4], [116.6865, 0, 1], [116.6865, 2, 4], [116.9665, 2, 4], [117.2815, 1, 4], [117.5415, 2, 4], [117.8515, 0, 1], [118.9665, 3, 0], [119.249, 2, 0], [119.534, 1, 0], [119.8465, 0, 0], [120.1015, 1, 0], [120.3915, 2, 0], [120.6665, 3, 0], [121.2365, 2, 0], [121.5265, 0, 0], [121.8315, 1, 0], [122.099, 2, 0], [122.3965, 3, 0], [122.9415, 3, 0], [123.509, 2, 0], [123.7915, 1, 0], [124.079, 0, 0], [124.3515, 1, 0], [124.644, 2, 0], [124.934, 3, 0], [125.2165, 2, 0], [125.5065, 0, 0], [125.7965, 1, 0], [126.889, 2, 0], [128.054, 2, 4], [128.3365, 2, 4], [128.6215, 2, 4], [128.904, 2, 4], [129.189, 2, 4], [129.3665, 1, 4], [129.649, 2, 4], [130.0415, 2, 4], [130.3215, 2, 4], [130.609, 2, 4], [130.8915, 2, 4], [131.174, 2, 4], [131.4615, 2, 4], [131.6365, 1, 4], [132.0265, 2, 4], [132.4415, 2, 4], [132.594, 1, 4], [132.8915, 1, 4], [133.1615, 2, 4], [133.449, 2, 4], [133.734, 2, 4], [133.904, 1, 4], [134.294, 2, 4], [134.584, 2, 4], [134.864, 2, 4], [135.149, 2, 4], [135.434, 2, 4], [135.7215, 2, 4], [136.0015, 2, 4], [137.134, 0, 1], [137.4465, 0, 1], [137.699, 0, 1], [137.984, 0, 1], [138.2315, 0, 1], [138.549, 0, 1], [138.829, 0, 1], [139.3915, 0, 1], [139.954, 0, 1], [140.2415, 0, 1], [140.499, 0, 1], [140.804, 0, 1], [141.0865, 0, 1], [141.369, 0, 1], [141.6515, 0, 1], [141.9565, 0, 1], [142.214, 0, 1], [142.499, 0, 1], [142.7815, 0, 1], [143.064, 0, 1], [143.339, 0, 1], [143.624, 0, 1], [143.9065, 0, 1], [144.179, 0, 1], [144.469, 0, 1], [144.7565, 0, 1], [145.009, 0, 1], [146.164, 0, 1], [146.164, 1, 0], [146.444, 2, 0], [146.7265, 0, 0], [147.0065, 3, 0], [147.3115, 0, 1], [147.569, 2, 0], [147.8465, 1, 0], [148.134, 0, 0], [148.409, 0, 1], [148.409, 2, 0], [148.6915, 1, 0], [148.969, 2, 0], [149.249, 0, 0], [149.529, 0, 1], [149.8115, 3, 0], [150.089, 2, 0], [150.729, 0, 1], [150.729, 1, 0], [151.2915, 0, 0], [151.8515, 0, 1], [153.544, 2, 0], [153.8065, 1, 0], [154.0315, 0, 1], [155.1565, 0, 1], [157.454, 0, 1], [157.744, 0, 1], [158.9315, 0, 1], [159.209, 0, 1], [159.4915, 0, 1], [159.764, 0, 1], [160.0565, 0, 1], [160.324, 0, 1], [160.8915, 0, 1], [161.174, 0, 1], [161.4465, 0, 1], [162.009, 0, 1], [162.289, 0, 1], [162.579, 0, 1], [162.9315, 0, 1], [164.3465, 0, 0], [164.624, 1, 0], [164.909, 2, 0], [165.2115, 3, 0], [165.4715, 2, 0], [165.7415, 1, 0], [166.029, 0, 0], [166.2965, 1, 0], [166.609, 3, 0], [166.859, 2, 0], [167.1715, 1, 0], [167.419, 0, 0], [167.7165, 0, 0], [167.9765, 1, 0], [168.5365, 2, 0], [168.829, 3, 0], [169.1165, 2, 0], [169.3865, 1, 0], [169.654, 0, 0], [169.999, 1, 0], [173.399, 3, 0], [175.1365, 2, 0], [175.6965, 1, 0], [175.974, 0, 0], [176.2515, 1, 0], [176.529, 2, 0], [176.804, 3, 0], [177.0865, 2, 0], [177.369, 0, 0], [177.644, 1, 0], [177.929, 2, 0], [178.2065, 3, 0], [178.4915, 3, 0], [178.7665, 2, 0], [180.274, 1, 0], [180.5615, 0, 0], [180.8315, 1, 0], [181.114, 2, 0], [181.3915, 3, 0], [181.954, 2, 0], [182.229, 0, 0], [182.5115, 1, 0], [182.964, 2, 0], [183.909, 3, 0], [184.194, 3, 0]]],[[0, "K"], [9.1389, "D"], [18.2827, "A"], [27.4256, "K"], [36.5664, "T"], [45.7083, "D"], [54.8381, "T"], [63.967, "K"], [73.0969, "A"], [82.2247, "D"], [91.3506, "K"], [100.4664, "T"], [109.5763, "D"], [118.6781, "T"], [127.758, "D"], [136.8569, "A"], [145.8817, "K"], [154.9066, "A"], [164.0394, "T"], [173.1033, "T"]],'data:video/mp4;base64,@@09.mp4@@'],third=[NOZ.levels,NOZ.parts,'data:video/mp4;base64,@@nozomi.mp4@@'],fourth=[BX.levels,BX.parts,'data:video/mp4;base64,@@bloodyxmas.mp4@@'],fifth=[LC.levels,LC.parts,'data:video/mp4;base64,@@loveoncredit.mp4@@'],sixth=[ANR.levels,ANR.parts,'data:video/mp4;base64,@@anrakugai.mp4@@']
 function selectSong(n){
  if(run||busy)return
- document.querySelector("#traceHelp").style.display=[original,second,third,fourth,fifth,sixth][n][1].some(p=>p[1]=="T")?"":"none";song=n;track=null;tip.textContent=n>=2?'TRACE は WASD でもOK　帯は長押し':n?'TRACE は WASD でもOK':'白いノーツは SPACE';duration=SONGS[n].len;beats=n==5?ANR.beats:n==4?LC.beats:n==3?BX.beats:n==2?NOZ.beats:beats1
+ document.querySelector("#traceHelp").style.display=[original,second,third,fourth,fifth,sixth][n][1].some(p=>p[1]=="T")?"":"none";song=n;track=null;tip.textContent=n>=2?'白いノーツは SPACE　帯は長押し':'白いノーツは SPACE';duration=SONGS[n].len;beats=n==5?ANR.beats:n==4?LC.beats:n==3?BX.beats:n==2?NOZ.beats:beats1
  let data=[original,second,third,fourth,fifth,sixth][n]
  levels=data[0];parts=data[1];cuts=parts.map(p=>p[0])
  v.onloadedmetadata=()=>{if(!run&&!busy)v.currentTime=SONGS[n].poster}

@@ -27,7 +27,7 @@ AIが作業するときは、先に [AGENTS.md](AGENTS.md) を読む。
 - KEYS：D / F / J / K（帯は長押し）
 - DRUM：F（ドン）/ J（カッ）
 - SPACE / ROULETTE：Space
-- TRACE：矢印キー（W / A / S / D でも同じ）
+- TRACE：D / F / J / K（玉と的に出る文字のキー）
 - 連打：どのキーでも連打
 - 1 / 2：ノーツの速さを遅く / 速く（プレイ中もOK、×0.5〜×3.0。メニューのバーでも変えられる）
 - P 停止 / R リトライ / Esc メニュー
